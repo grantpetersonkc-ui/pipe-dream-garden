@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pipe Dream">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#eceed9">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Pipe Dream Garden</title>
+<style>
+:root{
+  --bg1:#eef0dc;--bg2:#dde5c4;--ink:#3e3829;--muted:#7a7360;--leaf:#5f8f3e;--leaf2:#4c7a2f;
+  --card:#fbf8ee;--line:#d8d0b8;--soil:#4a3828;--warn:#e19a2c;--ok:#4a9e4f;--bad:#d9534f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;touch-action:manipulation;cursor:pointer}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen.active{display:flex}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:26px;
+  background:var(--card);box-shadow:0 2px 0 #c9c0a4,0 4px 14px rgba(70,60,30,.12);font-size:18px;font-weight:600;transition:transform .08s}
+.btn:active{transform:translateY(2px) scale(.98);box-shadow:0 0 0 #c9c0a4,0 2px 8px rgba(70,60,30,.12)}
+.btn.primary{background:var(--leaf);color:#fff;box-shadow:0 2px 0 var(--leaf2),0 4px 14px rgba(60,90,30,.25)}
+.btn.danger{background:var(--bad);color:#fff;box-shadow:0 2px 0 #a83c39}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.topbar{display:flex;align-items:center;gap:8px;padding:8px 12px 4px;min-height:56px}
+.iconbtn{width:44px;height:44px;border-radius:22px;background:var(--card);box-shadow:0 2px 0 #c9c0a4;font-size:24px;line-height:44px;text-align:center;flex:none}
+.iconbtn:active{transform:translateY(2px);box-shadow:none}
+.title{flex:1;min-width:0}
+.title h1{margin:0;font-size:20px;line-height:1.1}
+.title small{color:var(--muted);font-size:13px}
+/* home */
+#home{align-items:center;justify-content:center;gap:14px;text-align:center}
+#home h1{font-size:40px;line-height:1;margin:0;color:#4b6b2c;letter-spacing:-.5px}
+#home h1 span{display:block;font-size:22px;color:var(--muted);font-weight:600;letter-spacing:2px;margin-top:6px}
+#homeArt{width:220px;height:170px}
+#home .menu{display:flex;flex-direction:column;gap:14px;width:min(78vw,300px);margin-top:6px}
+#homeProg{color:var(--muted);font-size:14px;min-height:18px}
+/* select */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 14px 24px}
+.pack{background:rgba(255,255,255,.45);border-radius:18px;padding:12px;margin:10px 0}
+.pack h2{margin:0 0 2px;font-size:18px;display:flex;justify-content:space-between;align-items:baseline}
+.pack h2 small{font-size:13px;color:var(--muted);font-weight:500}
+.pack p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.lvgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.lv{aspect-ratio:1;border-radius:12px;background:var(--card);box-shadow:0 2px 0 #c9c0a4;font-weight:700;font-size:16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.lv small{font-size:9px;font-weight:600;opacity:.8;margin-top:3px}
+.lv.done{background:#cfe3b4;box-shadow:0 2px 0 #9fbf7c;color:#355a1c}
+.lv.next{background:var(--leaf);color:#fff;box-shadow:0 2px 0 var(--leaf2);animation:pulse 1.6s ease-in-out infinite}
+.lv.locked{opacity:.38;box-shadow:none;background:#e7e1cf}
+.lv.done::after{content:"✿";position:absolute;top:2px;right:4px;font-size:10px;color:#d4577c}
+@keyframes pulse{50%{transform:scale(1.06)}}
+/* settings */
+.list{padding:8px 16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:16px;padding:14px 16px;font-size:17px;box-shadow:0 2px 0 #ddd4ba}
+.toggle{width:56px;height:32px;border-radius:16px;background:#cfc7ae;position:relative;transition:background .2s;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.toggle.on{background:var(--leaf)}
+.toggle.on::after{left:27px}
+.note{color:var(--muted);font-size:13px;padding:0 6px;line-height:1.4}
+/* game */
+#status{text-align:center;font-size:15px;min-height:24px;padding:0 12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status .dot{display:inline-block;width:12px;height:12px;border-radius:6px;vertical-align:-1px;margin-right:6px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}
+#status .short{color:var(--warn)}#status .exact{color:var(--ok)}#status .long{color:var(--bad)}
+#boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 10px}
+#board{touch-action:none;display:block;border-radius:16px;box-shadow:0 6px 20px rgba(60,40,20,.25)}
+#legend{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;padding:4px 10px;min-height:28px;font-size:12.5px;color:var(--muted)}
+#legend span{display:flex;align-items:center;gap:5px}
+#legend canvas{width:20px;height:20px;border-radius:4px}
+.controls{display:flex;gap:10px;padding:8px 14px 12px;justify-content:center}
+.controls .btn{flex:1;max-width:130px;min-height:50px;padding:0 10px;font-size:16px}
+#moves{text-align:right;font-size:13px;color:var(--muted);line-height:1.25;flex:none}
+#moves b{font-size:18px;color:var(--ink)}
+/* overlays */
+.overlay{position:fixed;inset:0;background:rgba(50,42,25,.35);display:none;align-items:center;justify-content:center;padding:24px;z-index:20;
+  padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.overlay.show{display:flex;animation:fade .2s}
+.card{background:var(--card);border-radius:24px;padding:22px 20px 18px;width:min(100%,360px);box-shadow:0 12px 40px rgba(40,30,10,.3);text-align:center;animation:pop .28s cubic-bezier(.3,1.5,.6,1)}
+.card h2{margin:4px 0 8px;font-size:22px}
+.card p,.card li{color:#5d5644;font-size:15.5px;line-height:1.45}
+.card ul{text-align:left;padding-left:20px;margin:8px 0}
+.card .btns{display:flex;gap:10px;margin-top:16px}
+.card .btns .btn{flex:1;padding:0 10px;font-size:16px}
+.card canvas.tipart{width:64px;height:64px;border-radius:12px}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+#rotate{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  #rotate{display:flex;position:fixed;inset:0;z-index:50;background:var(--bg1);align-items:center;justify-content:center;flex-direction:column;font-size:18px;color:var(--muted);gap:10px}
+  #rotate b{font-size:44px}
+}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen active">
+  <canvas id="homeArt"></canvas>
+  <h1>Pipe Dream<span>GARDEN</span></h1>
+  <div id="homeProg"></div>
+  <div class="menu">
+    <button class="btn primary" id="btnPlay">Play</button>
+    <button class="btn" id="btnSelect">Level Select</button>
+    <button class="btn" id="btnSettings">Settings</button>
+  </div>
+</section>
+
+<section id="select" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" data-go="home" aria-label="Back">‹</button>
+    <div class="title"><h1>Levels</h1><small id="selProg"></small></div>
+  </div>
+  <div class="scroll" id="packs"></div>
+</section>
+
+<section id="settings" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" data-go="home" aria-label="Back">‹</button>
+    <div class="title"><h1>Settings</h1></div>
+  </div>
+  <div class="list">
+    <div class="row">Sound <button class="toggle" id="tSound" aria-label="Sound"></button></div>
+    <div class="row">Haptics <button class="toggle" id="tHaptics" aria-label="Haptics"></button></div>
+    <div class="note">Sound follows your iPhone’s silent switch. Haptics use vibration where the browser supports it; iPhone Safari has limited support, so they may be subtle or absent.</div>
+    <button class="btn" id="btnHow">How to play</button>
+    <button class="btn danger" id="btnReset">Reset progress</button>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" id="gBack" aria-label="Levels">‹</button>
+    <div class="title"><h1 id="gTitle">Level 1</h1><small id="gSub"></small></div>
+    <div id="moves"></div>
+  </div>
+  <div id="status"></div>
+  <div id="boardWrap"><canvas id="board"></canvas></div>
+  <div id="legend"></div>
+  <div class="controls">
+    <button class="btn" id="bUndo">↶ Undo</button>
+    <button class="btn" id="bRestart">⟲ Restart</button>
+    <button class="btn" id="bHint">✦ Hint</button>
+    <button class="btn primary" id="bNext" style="display:none">Next ›</button>
+  </div>
+</section>
+
+<div class="overlay" id="modal"><div class="card"><div id="mArt"></div><h2 id="mTitle"></h2><div id="mBody"></div><div class="btns" id="mBtns"></div></div></div>
+<div class="overlay" id="win"><div class="card">
+  <canvas id="winArt" width="200" height="120" style="width:100px;height:60px"></canvas>
+  <h2>Garden in bloom!</h2><p id="winStats"></p>
+  <div class="btns"><button class="btn" id="wLevels">Levels</button><button class="btn" id="wReplay">Replay</button><button class="btn primary" id="wNext">Next ›</button></div>
+</div></div>
+<canvas id="fx"></canvas>
+<div id="rotate"><b>↻</b>Turn your phone upright to play</div>
+
+<script>
+'use strict';
+const LEVELS = /*LEVELS_START*/[{"s":5,"p":[[9,8,4,"ULD"],[12,23,6,"RRDDL"],[20,11,4,"URU"],[0,10,3,"DD"],[18,21,4,"LDL"],[2,7,4,"LDR"]]},{"s":5,"p":[[11,15,3,"LD"],[22,24,5,"RURD"],[13,3,5,"RUUL"],[17,8,4,"UUR"],[6,2,5,"LURR"],[16,20,3,"DL"]]},{"s":5,"p":[[9,2,4,"ULL"],[20,22,3,"RR"],[24,8,5,"UULU"],[11,5,5,"DLUU"],[0,23,8,"RDRDDRD"]]},{"s":5,"p":[[3,7,3,"LD"],[0,15,6,"RDLDD"],[24,18,3,"LU"],[19,4,6,"ULURU"],[20,22,7,"RUURDD"]]},{"s":5,"p":[[5,6,4,"URD"],[22,4,9,"RRUUULUR"],[21,13,5,"URRU"],[20,2,7,"UURRUU"]]},{"s":5,"p":[[18,23,4,"RDL"],[11,14,4,"RRR"],[4,6,5,"DLLL"],[16,5,8,"RDLLUUU"],[3,0,4,"LLL"]]},{"s":5,"p":[[22,24,3,"RR"],[7,6,6,"ULLDR"],[14,9,6,"LUURD"],[10,19,10,"DDRUURDRR"]]},{"s":5,"p":[[17,1,5,"UUUL"],[14,9,6,"LUURD"],[24,21,6,"ULDLL"],[20,16,3,"UR"],[0,10,5,"DRDL"]]},{"s":5,"p":[[8,3,12,"DDRDLLUUUUR"],[0,20,7,"RDLDDD"],[14,4,3,"UU"],[11,21,3,"DD"]]},{"s":5,"p":[[12,15,6,"DDLLU"],[23,19,3,"RU"],[4,18,5,"DDLD"],[16,3,8,"ULURRRU"],[2,0,3,"LL"]]},{"s":5,"p":[[20,7,10,"RRRRUUULL"],[12,5,4,"LUL"],[0,4,5,"RRRR"],[10,13,6,"DRRRU"]]},{"s":5,"p":[[0,17,6,"DDDRR"],[19,8,8,"LULUURD"],[20,24,5,"RRRR"],[4,14,3,"DD"],[1,11,3,"DD"]]},{"s":6,"p":[[35,12,13,"LLULDLLURULU"],[13,20,3,"RD"],[8,0,4,"LLU"],[1,22,7,"RRDDDR"],[11,28,9,"ULDDRDDL"]]},{"s":6,"p":[[26,30,12,"LUUUULDDDDD"],[16,21,3,"LD"],[31,4,11,"RRURURUUUL"],[34,29,3,"RU"],[10,20,7,"LULDDD"]]},{"s":6,"p":[[35,27,4,"LLU"],[7,32,10,"DDLDDRURD"],[12,2,5,"UURR"],[28,3,8,"ULLUURU"],[5,29,5,"DDDD"],[4,15,4,"DDL"]]},{"s":6,"p":[[11,35,5,"DDDD"],[5,31,10,"LDDLLDLDD"],[2,3,8,"LLDRRRU"],[13,30,5,"LDDD"],[34,33,8,"UULDLDR"]]},{"s":6,"p":[[1,16,12,"LDRDRDRRRUL"],[29,35,4,"LDR"],[12,19,11,"DDDRRRULLU"],[15,11,6,"URURD"],[8,3,3,"UR"]]},{"s":6,"p":[[0,5,8,"RDRURRR"],[28,25,4,"LLL"],[9,17,4,"RRD"],[18,19,14,"DDRRRRRUULLLL"],[6,16,6,"DRRRR"]]},{"s":6,"p":[[16,23,3,"RD"],[31,27,6,"UURRD"],[8,0,4,"LLU"],[26,22,8,"DRRRULU"],[1,30,11,"RRDDLLLDDD"],[4,10,4,"RDL"]]},{"s":6,"p":[[5,11,4,"LDR"],[31,6,6,"LUUUU"],[20,0,6,"UUULL"],[29,3,9,"DLULUUUU"],[17,16,4,"DLU"],[7,33,7,"DDDRDR"]]},{"s":6,"p":[[5,2,4,"LLL"],[35,21,5,"ULLU"],[30,34,5,"RRRR"],[23,15,4,"LUL"],[13,17,7,"RURRRD"],[7,24,11,"ULDDDRRDLL"]]},{"s":6,"p":[[12,32,6,"DDDRR"],[4,25,10,"DDDDDLULL"],[17,5,3,"UU"],[3,6,9,"DDDLLUUL"],[23,35,3,"DD"],[14,0,5,"UULL"]]},{"s":6,"p":[[34,35,4,"URD"],[20,25,3,"DL"],[31,3,10,"LUURURUUR"],[10,32,11,"URDDDLLDDL"],[7,12,5,"ULDD"],[9,16,3,"DR"]]},{"s":6,"p":[[2,1,6,"DLLUR"],[10,5,3,"UR"],[21,11,5,"RURU"],[3,24,8,"DDLLLDD"],[19,23,11,"RDDRURDRUU"],[25,30,3,"DL"]]},{"s":6,"p":[[0,3,8,"DDRUURR"],[29,18,13,"UUUULDLLDDLL"],[35,15,6,"LUUUL"],[33,21,9,"LLLURRRU"]]},{"s":6,"p":[[14,35,7,"DDDRRR"],[18,0,14,"RULURRRRULLLL"],[5,28,8,"DDLLDDR"],[30,24,4,"RUL"],[29,22,3,"UL"]]},{"s":6,"p":[[10,35,14,"RDDDLLULDDRRR"],[0,2,3,"RR"],[14,22,16,"LDDDLUUUURRRDRD"],[3,5,3,"RR"]]},{"s":6,"p":[[5,27,9,"DLULDDDD"],[0,19,9,"DDDDDRUU"],[8,14,6,"ULDDR"],[20,35,6,"DDRRR"],[29,23,6,"LUURD"]]},{"s":6,"p":[[20,28,12,"LLDDRRRRRUL"],[25,23,6,"RRURR"],[13,12,6,"UULDD"],[5,16,12,"LLLDDRURRDL"]]},{"s":6,"p":[[3,4,6,"LDRRU"],[16,5,10,"DDDRUUUUU"],[6,0,4,"RUL"],[20,32,11,"LLURRRDDDL"],[24,26,5,"DRUR"]]},{"s":6,"p":[[30,34,9,"UURRDRDR"],[28,0,9,"ULULLLUU"],[5,2,4,"LLL"],[7,35,9,"RRRRDDDD"],[25,32,3,"DR"]],"r":[1,16]},{"s":6,"p":[[26,18,6,"DLLUU"],[28,7,11,"URUULDLLLU"],[33,29,4,"RRU"],[12,5,8,"UURRRRR"],[25,21,4,"URR"]],"r":[8,9,27]},{"s":6,"p":[[32,0,8,"LLUUUUU"],[33,7,11,"ULLUURUULD"],[28,23,3,"UR"],[15,20,3,"DL"],[4,17,6,"LDRRD"],[34,29,3,"RU"]],"r":[5,16]},{"s":6,"p":[[25,22,5,"RRRU"],[2,0,7,"DDLUUL"],[11,15,4,"DLL"],[23,24,9,"DDLLLLLU"],[9,5,4,"URR"],[20,6,5,"LLUU"]],"r":[10,21]},{"s":6,"p":[[0,20,6,"RDDDR"],[33,16,7,"RRUULU"],[21,8,4,"ULU"],[11,5,6,"LLURR"],[25,6,5,"LUUU"],[30,28,6,"RRURR"]],"r":[2,17]},{"s":6,"p":[[10,26,8,"LDDRDLL"],[1,3,9,"LDDRRUUR"],[20,30,5,"LDLD"],[16,31,9,"RDDDLLLL"],[4,11,3,"RD"]],"r":[7,18]},{"s":6,"p":[[14,33,13,"ULURRRDDDDDL"],[35,11,5,"UUUU"],[32,9,6,"URUUU"],[0,20,6,"DDRDR"],[24,25,4,"DRU"]],"r":[5,18]},{"s":6,"p":[[23,11,7,"ULUURD"],[35,34,8,"ULULDDR"],[19,9,13,"LDDRRUUUUURD"],[12,7,3,"RU"],[6,1,3,"UR"]],"r":[15,25]},{"s":6,"p":[[20,15,3,"UR"],[17,28,4,"DDL"],[1,13,5,"LDRD"],[32,35,12,"LLUURDRRDRR"],[8,21,10,"URRRDLDDL"]],"r":[9,12]},{"s":6,"p":[[14,25,10,"ULULDDRDD"],[5,11,8,"LDDDRUU"],[20,32,3,"DD"],[30,18,3,"UU"],[35,2,9,"LLUUUUUL"]],"r":[28,29,31]},{"s":6,"p":[[33,23,7,"URDRUU"],[19,21,9,"DLUURRDR"],[9,7,3,"LL"],[30,26,4,"RRU"],[5,6,11,"DDLUULLLLD"]],"r":[15,22]},{"s":6,"p":[[17,30,9,"DLLLDLDL"],[6,18,9,"URRDLDLD"],[16,5,4,"URU"],[14,4,5,"RUUR"],[27,32,7,"RRDLLL"]],"r":[19,24]},{"s":7,"p":[[20,27,6,"LDDRU"],[5,32,8,"LLDDDRD"],[42,48,9,"RRRRURRD"],[35,2,10,"RUUURULUR"],[38,30,3,"LU"],[13,18,4,"LLD"],[28,7,4,"UUU"]],"r":[0,6,23,31,47]},{"s":7,"p":[[18,6,7,"RDRUUU"],[47,41,5,"UURD"],[42,46,7,"RRRURD"],[0,14,3,"DD"],[29,9,7,"DRUUUU"],[28,5,10,"URUUURRRR"],[12,25,6,"LLDDR"]],"r":[31,32,35,48]},{"s":7,"p":[[19,17,13,"UULLLLDDDRRU"],[13,48,6,"DDDDD"],[0,42,7,"DDDDDD"],[44,30,7,"RULLUR"],[9,47,11,"RRDDRDLDDR"]],"r":[6,16,31,40,43]},{"s":7,"p":[[24,38,3,"DD"],[26,32,7,"DDDLUU"],[9,29,7,"DDLLDR"],[44,30,7,"LLURRU"],[48,4,9,"UUUUUULL"],[10,0,9,"ULLDDLUU"],[17,12,4,"RRU"]],"r":[11,25,45]},{"s":7,"p":[[48,33,4,"UUL"],[0,38,11,"RDLDDDRDRR"],[18,15,6,"DLLUL"],[39,30,4,"ULL"],[3,4,6,"LDRRU"],[40,42,7,"DLLLLL"],[13,27,7,"ULDDDR"]],"r":[17,20,22,35]},{"s":7,"p":[[36,24,11,"LDRRUURRUL"],[8,10,5,"DRRU"],[6,5,4,"DLU"],[34,45,14,"UULDDDRDLLULD"],[11,22,12,"ULLLLDDDDRU"]],"r":[9,18,23]},{"s":7,"p":[[28,42,9,"RRDRDLLL"],[5,10,10,"LLLLDDRUR"],[20,24,11,"DDDDLLUUUL"],[22,0,5,"LUUU"],[40,6,7,"UUUURU"],[17,11,3,"RU"]],"r":[23,31,35,36]},{"s":7,"p":[[42,36,5,"UURD"],[15,11,9,"DLUURRRR"],[5,0,6,"LLLLL"],[6,26,17,"DLDRDDLLLULURRDR"],[38,48,9,"LDRRURDR"]],"r":[30,41,43]},{"s":7,"p":[[16,13,8,"UURRRRD"],[24,31,4,"LDR"],[0,7,4,"RDL"],[29,20,14,"DRRRRULUUURDR"],[15,26,16,"LDDDDRRRRRRUUUL"]],"r":[10,17,22]},{"s":7,"p":[[30,40,5,"RRRD"],[24,11,4,"UUR"],[27,18,4,"LUL"],[29,38,8,"LDDRURR"],[44,34,7,"RRRRUU"],[15,22,10,"URULLDDDR"],[20,3,6,"UULLL"]],"r":[12,16,23,25,39]},{"s":7,"p":[[27,33,3,"DL"],[25,48,8,"DDDRURD"],[36,42,3,"DL"],[35,5,11,"URRUURUURR"],[44,31,4,"URU"],[6,20,7,"DLLDRR"],[8,21,10,"RULLDDRDL"]],"r":[24,26,45]},{"s":7,"p":[[7,10,6,"URRDR"],[34,4,7,"UUUULL"],[29,44,4,"DRD"],[38,42,9,"ULULLDDD"],[12,47,8,"LDDDDDR"],[48,19,6,"ULUUU"],[24,15,4,"ULL"]],"r":[3,8,14,43,45]},{"s":7,"p":[[42,15,8,"RULUUUR"],[23,29,3,"LD"],[30,48,11,"DDRRUURRDD"],[0,7,6,"RRDLL"],[38,5,12,"UUURDRRUUUL"],[19,10,6,"ULULD"]],"r":[16,40,47]},{"s":7,"p":[[6,0,7,"LLLLLL"],[10,43,20,"RRDDLULLULLDDRDLDDR"],[23,20,8,"DRRRRUU"],[45,46,10,"LURRRRDLL"]],"r":[13,15,24,36]},{"s":7,"p":[[13,27,7,"ULDDRD"],[16,0,9,"RRUULLLL"],[34,31,16,"DDLLLLLLUUURRRD"],[25,29,9,"RDDLLLUL"],[10,14,5,"LLDL"]],"r":[7,32,36]},{"s":7,"p":[[4,41,8,"DDDRDDR"],[1,0,8,"RDDLULU"],[14,42,5,"DDDD"],[34,19,8,"UUUULDD"],[3,22,14,"DDDDRDLDLUUUL"],[46,48,3,"RR"]],"r":[29,36,43]},{"s":7,"p":[[15,21,3,"LD"],[0,18,9,"DRRDRURD"],[42,24,7,"UURURR"],[26,30,5,"LDLL"],[6,3,6,"DLULL"],[20,36,15,"DDLDRDLLULDLLU"]],"r":[1,2,19,37]},{"s":7,"p":[[16,29,10,"LLDDDDRUU"],[31,37,9,"RRDLDLLU"],[3,0,4,"LLL"],[19,7,7,"LLULLL"],[20,11,6,"UULDL"],[23,47,9,"RRRRDDDL"]],"r":[4,22,30,38]},{"s":7,"p":[[38,34,5,"RURR"],[8,36,5,"DDDD"],[3,6,9,"LDRRURR"],[16,25,11,"DDRUURRDL"],[0,40,16,"DDDDDDRRRRRRUL"],[12,20,3,"RD"]],"r":[1,27,37],"w":[5,7,19]},{"s":7,"p":[[46,26,8,"RRUULU"],[13,3,5,"ULLL"],[10,0,6,"LULL"],[8,28,5,"LDDD"],[42,22,15,"RURDRUULURULLD"],[20,40,9,"LULDDDDR"]],"r":[27,29,35],"w":[2,48]},{"s":7,"p":[[33,6,10,"RUULULURR"],[37,44,4,"RDL"],[22,35,4,"LDD"],[26,46,9,"LULDDRDD"],[41,47,3,"DL"],[23,9,14,"ULLUURRRDL"],[30,42,5,"LDDL"]],"r":[8,13,40],"w":[1,10,14]},{"s":7,"p":[[38,42,11,"URULLLDLDD"],[19,45,8,"DDDLDL"],[10,12,11,"LLLURRRRRD"],[47,6,9,"RUUUUUU"],[18,21,6,"LLLLD"],[36,30,5,"DRUU"]],"r":[11],"w":[26,48]},{"s":7,"p":[[38,47,10,"LDRRURRDL"],[28,36,5,"DDRU"],[10,4,3,"UR"],[34,2,9,"LLLLUUUU"],[11,24,5,"DLD"],[1,0,9,"DDDLUUU"],[25,13,10,"RRULUURD"]],"r":[29],"w":[17,21,27]},{"s":7,"p":[[29,14,4,"LUU"],[24,0,8,"ULLULU"],[25,22,13,"URRDLDLLLUL"],[34,40,15,"DDLLLLLLURRRRR"],[1,3,12,"RDRRRRULLL"]],"w":[8,9,31]},{"s":7,"p":[[12,20,3,"DR"],[48,44,5,"LLLL"],[13,30,12,"ULLLDDLDD"],[37,11,7,"RUURUU"],[35,0,13,"UURULURRULL"],[42,29,4,"RUU"],[32,26,7,"DRRULU"]],"r":[27],"w":[3,9,10]},{"s":7,"p":[[2,13,6,"RDRRR"],[39,26,9,"URRUULD"],[23,44,4,"DDD"],[24,41,8,"DDDRRRU"],[15,0,13,"DDDDLUUUUUU"],[4,6,3,"RR"],[8,18,5,"RDRR"]],"r":[1,25,40],"w":[33,35]},{"s":7,"p":[[6,24,14,"LDRDLDRDLLLU"],[4,25,4,"DDD"],[9,30,12,"LDLDDDDRURU"],[0,29,10,"RRRDDLDLD"],[48,38,5,"ULLL"],[44,46,4,"RR"]],"r":[7,47],"w":[26,45]},{"s":7,"p":[[36,22,5,"LUUR"],[29,2,8,"RRUUUUL"],[0,9,4,"RDR"],[6,42,14,"LLDDDDDLDLLL"],[7,23,5,"DRRD"],[41,48,13,"UUUULDDDDDR"]],"r":[37,46],"w":[34,45]},{"s":7,"p":[[44,24,18,"RRRRUUUUUULDLDLD"],[0,4,9,"DRURRR"],[9,14,5,"DLL"],[23,39,10,"DRRURDDL"],[37,29,9,"LDLUUURD"]],"r":[10,19,38],"w":[1,2,15,18,33]},{"s":7,"p":[[10,20,12,"LDRRDDRUUR"],[21,40,10,"DDDRRRRRU"],[34,48,3,"DD"],[13,11,3,"LL"],[36,39,6,"URDRR"],[31,8,11,"ULLULUURD"],[3,6,5,"RRR"]],"r":[2,27],"w":[5,7,9]},{"s":7,"p":[[39,18,4,"UUU"],[10,6,12,"RURDDDRUUU"],[44,40,15,"LLURRRDRRRUULD"],[29,3,15,"LURRDRUULUUR"],[8,15,7,"ULDDR"]],"w":[2,4,9,14]},{"s":7,"p":[[28,20,17,"UURURURDRRURDD"],[7,1,3,"UR"],[30,45,13,"LDLDRRURRDL"],[22,16,3,"RU"],[40,48,15,"ULLUURDRRDDD"]],"r":[4,19,47],"w":[9,12,24,26,35]},{"s":7,"p":[[11,48,9,"RDDDDDR"],[24,37,13,"DDRDLLLLURR"],[2,22,8,"LLDDDR"],[28,32,9,"RRUURRDD"],[15,41,14,"URRURRRDDDDD"]],"w":[7,12,34,46]},{"s":8,"p":[[12,7,5,"RRUR"],[15,57,15,"DDLLLLDLLDDLDR"],[40,22,11,"UURRURRRR"],[63,55,6,"LUURD"],[61,39,19,"LLLUURDRRULURRR"],[5,2,13,"LLDLLDLUURR"]],"w":[17,24,38,52,58]},{"s":8,"p":[[46,39,3,"RU"],[7,2,6,"LLLLL"],[15,33,15,"LLLLLLULDDDDR"],[50,43,3,"UR"],[17,19,3,"RR"],[60,63,13,"UUURDDDRURD"],[26,30,11,"DRURURRRDL"],[56,51,10,"UURDDRRU"]],"r":[25,29,38],"w":[1,48,54]},{"s":8,"p":[[4,38,17,"LDLLDRRRURDDDR"],[58,49,3,"LU"],[34,35,6,"LDRRU"],[59,30,10,"RRRRUUUUL"],[2,16,5,"LLDD"],[50,56,19,"RRRRULLUULLLLDDDD"],[23,5,9,"LURULL"]],"w":[9,15,20,22,36]},{"s":8,"p":[[22,18,11,"DLULDLUULD"],[7,4,8,"DLULDLU"],[57,56,10,"UUULDDD"],[0,24,4,"DDD"],[2,44,16,"LDDDRDRDDLDRRUU"],[63,36,8,"LLUUUL"],[38,23,9,"DDRUUUU"]],"r":[3,42],"w":[32,39,48,61]},{"s":8,"p":[[33,40,3,"LD"],[63,7,8,"UUUUUUU"],[36,21,12,"LUUUURRRDLD"],[52,59,9,"RRDLLL"],[22,56,13,"DDDLLLDLDLL"],[12,37,6,"DDRD"],[48,18,11,"RURUULLURR"],[9,8,6,"RULLD"]],"w":[29,46,54,61]},{"s":8,"p":[[5,49,17,"LLLDDRRDDDLLDL"],[56,59,4,"RRR"],[63,11,16,"UUULURUUULDLLL"],[48,41,3,"UR"],[8,35,14,"URDDDLDRRURD"],[53,60,3,"LD"],[21,61,8,"DDDRDDL"]],"r":[16,22,51],"w":[2,12,27,43]},{"s":8,"p":[[17,24,3,"LD"],[48,63,13,"RRUURRDDDRRR"],[8,30,11,"URRRDDRRRD"],[9,47,17,"RDDRRRDDDRUURD"],[25,32,5,"DDLU"],[43,56,7,"DDLLL"],[4,14,5,"DRR"],[6,23,5,"RDD"]],"r":[5,31,55],"w":[7,12,18,27,58]},{"s":8,"p":[[47,63,5,"LDRD"],[40,62,10,"DDRRRRRR"],[0,18,8,"DRRRDL"],[39,7,11,"LLURRUULUR"],[43,53,8,"ULDDRRR"],[3,1,3,"LL"],[22,45,13,"LUULDDDDDR"],[49,27,11,"UULUURDRR"]],"w":[11,13,20,26,59]},{"s":8,"p":[[22,33,13,"UULLDDDLLLD"],[43,8,11,"ULDLLUUUU"],[9,0,3,"UL"],[56,54,9,"RRRRRUR"],[7,39,5,"DDDD"],[62,48,16,"RUULULLDDLLLL"],[17,2,6,"RRUUL"],[30,13,4,"LUU"]],"r":[10,45],"w":[5,24,50,51,57]},{"s":8,"p":[[25,23,11,"RDRRRURRU"],[40,56,3,"DD"],[39,52,10,"LDRDDLLLU"],[59,51,6,"LLURR"],[10,54,16,"LDLDDRDRRRRDR"],[7,27,8,"LDDLLDL"],[8,18,12,"URRRRRDLLDL"]],"r":[15],"w":[24,32,35]},{"s":8,"p":[[33,2,12,"DDLUUUUUURR"],[18,45,10,"RDDRURDD"],[62,57,8,"LLLULDL"],[47,38,9,"UUULDD"],[13,4,7,"RRULLL"],[21,63,18,"LULLLDDRDDRRDRRRD"]],"r":[3,46,56],"w":[23,31,37]},{"s":8,"p":[[3,0,10,"RRDLLLULL"],[54,20,17,"RUULURUUULDDLL"],[44,58,12,"DDLULULDDR"],[63,46,7,"LLUUR"],[56,17,9,"UUUUUURD"],[34,25,11,"RRRULLULDL"]],"r":[33,43],"w":[38,39,45,51]},{"s":8,"p":[[22,14,8,"DRUUULD"],[33,49,12,"DRRDRDLLUL"],[20,63,18,"ULDLDRRRDDRDLDRR"],[47,38,3,"UL"],[44,34,5,"ULL"],[1,16,4,"LDD"],[57,13,17,"LUUUURUURURRRD"]],"r":[21,55],"w":[17,32,36,51,54]},{"s":8,"p":[[53,38,9,"DRRUUUL"],[51,19,5,"UUUU"],[36,49,10,"DDDLLLLUR"],[33,40,16,"ULUUURDDRDDDLL"],[54,31,24,"ULUULURULLLURRRRDRDLDR"]],"r":[7,32,50],"w":[29,42,63]},{"s":8,"p":[[37,61,9,"DDRRDLL"],[47,13,7,"LUUULU"],[16,17,13,"DDDDDRUUUUU"],[14,39,5,"RDDD"],[52,0,18,"LURULUULURULLDLU"],[59,26,6,"LUUUU"],[7,29,8,"LLLDDDR"]],"r":[60],"w":[10,40,53]},{"s":7,"p":[[19,10,4,"ULL"],[37,28,12,"UUUUULLDDDD"],[48,46,3,"LL"],[32,31,6,"RULLD"],[8,40,13,"DDDDLDRRRURR"],[17,3,5,"RUUL"],[34,5,6,"UUUUL"]],"r":[41],"b":[11]},{"s":7,"p":[[42,18,17,"UUURRUUURRRRDDLL"],[27,34,4,"LDR"],[48,0,17,"ULDLLLLUUUULURUL"],[39,37,5,"LULD"],[32,12,7,"ULUURR"]],"b":[22]},{"s":7,"p":[[8,16,3,"DR"],[44,46,5,"URDR"],[28,27,14,"UUUURRRRRRDDD"],[9,47,11,"RDRRDDRDDL"],[42,31,8,"RUUURRD"],[40,12,7,"LUUUUR"]],"r":[30,35],"b":[18]},{"s":7,"p":[[41,31,17,"UUUULDLLUULDDDRD"],[42,6,19,"UUURDRDRDRUUUUUURR"],[47,26,4,"UUU"],[44,36,3,"LU"],[14,7,6,"RUULD"]],"r":[48],"b":[18]},{"s":7,"p":[[34,46,5,"DDLL"],[21,42,4,"DDD"],[0,6,13,"RDRDDRURUURR"],[12,31,8,"RDDLLDL"],[10,2,3,"UL"],[30,19,8,"DRRRUUU"],[45,14,8,"LLUUUUL"]],"r":[7],"b":[26]},{"s":7,"p":[[44,43,6,"RULLD"],[30,4,9,"RRUUULUR"],[24,42,9,"ULLDDLDD"],[20,33,10,"UULDDDRDL"],[23,0,6,"LLUUU"],[48,47,6,"ULLDR"],[2,1,4,"DLU"]],"b":[22]},{"s":7,"p":[[23,8,8,"DLLUURU"],[34,12,9,"LUULUURD"],[35,22,10,"DRRRULLUU"],[27,6,4,"UUU"],[47,24,8,"RULLULU"],[0,3,8,"RRDDRUU"]],"r":[7,25,46],"b":[29]},{"s":7,"p":[[10,36,9,"LLLDDDRD"],[24,32,11,"DDDRRRULUL"],[4,6,5,"DRUR"],[30,13,10,"ULURRRRRU"],[34,25,4,"ULL"],[2,0,3,"LL"],[35,39,7,"DRRURR"]],"r":[3],"b":[38]},{"s":7,"p":[[37,32,8,"RRRRULL"],[12,25,4,"DDL"],[27,16,10,"UUULLDDLL"],[28,9,6,"UUURR"],[42,15,8,"URURULU"],[31,0,8,"UUUULLL"],[43,48,6,"RRRRR"]],"b":[17]},{"s":7,"p":[[29,26,10,"URDDRURRU"],[11,42,12,"LDLLLDDDRDL"],[18,39,4,"DDD"],[40,44,5,"DLLL"],[4,9,8,"LLLLDRR"],[19,48,10,"UURDDDDDD"]],"r":[24],"b":[32]},{"s":8,"p":[[57,28,10,"UULURURRR"],[42,56,9,"RDDLULLD"],[24,4,8,"UUURRRR"],[18,5,8,"LURRRRU"],[34,39,18,"RRDDDRURDRUULUURD"],[45,14,11,"UUURRUULD"]],"r":[19,20],"w":[15],"b":[49]},{"s":8,"p":[[57,56,5,"ULD"],[33,24,3,"LU"],[51,3,17,"DLUUURRULULULURR"],[22,39,14,"ULURRDDDLDDRU"],[4,41,20,"DDRDDDDRRDLLLUULLL"],[26,0,7,"LULUU"]],"r":[11,40],"w":[16,49,55],"b":[42]},{"s":8,"p":[[45,63,12,"URURDDLDRD"],[61,36,9,"LUULLURR"],[18,23,7,"RRRRR"],[26,10,9,"RRRUULLL"],[0,14,16,"DDDRUUURRRRRRDL"],[32,59,11,"RDLDDRURRD"]],"r":[53,58,62],"w":[19,31],"b":[21]},{"s":8,"p":[[11,37,15,"URRRRDLLLDDRD"],[56,52,12,"UURDDRRRU"],[26,2,6,"LUUUR"],[54,30,10,"RDLLUURUU"],[21,47,6,"RRDDD"],[16,0,19,"DDRRDDRURULUULULLU"]],"w":[13,40,60],"b":[9]},{"s":8,"p":[[43,59,7,"LLDDRR"],[28,18,19,"RDDRURUUUULLLLLDD"],[54,47,7,"LDRRUU"],[51,60,21,"LUULLUUUURDDDRRDRDDD"],[40,56,3,"DD"],[30,14,10,"ULLLURRR"]],"w":[13,45],"b":[42]},{"s":8,"p":[[46,9,11,"LULLULULU"],[54,59,5,"LLDL"],[38,61,7,"RDDDLL"],[4,31,12,"LLDRRDRDRR"],[28,51,5,"DDLD"],[48,1,14,"DRRUUULULUUUR"],[7,13,8,"DDLUULD"],[32,49,4,"DRD"]],"r":[19],"w":[21,27],"b":[36]},{"s":8,"p":[[56,36,10,"RRURDRUUU"],[41,31,12,"RRRRUURURD"],[35,15,10,"URURUURRD"],[0,16,3,"DD"],[40,49,3,"DR"],[53,47,10,"DRRULUURD"],[24,1,10,"DRRUUUUL"],[12,25,9,"ULDDLLD"]],"r":[9,14],"w":[19,30,33],"b":[18,44]},{"s":8,"p":[[16,12,8,"DRURURR"],[46,61,8,"ULDLDDR"],[59,29,11,"LURUULURRR"],[56,57,8,"UUURDDD"],[23,30,3,"LD"],[0,21,15,"DRURRRRRRDLLD"],[19,36,4,"RDD"],[31,53,9,"DDDDLUL"]],"r":[42],"w":[8,55],"b":[28]},{"s":8,"p":[[54,32,13,"DLLLLLLURULU"],[39,23,3,"UU"],[17,0,10,"RRDLLLUUU"],[1,53,11,"DRRRDDDDRD"],[37,35,3,"LL"],[63,2,16,"UULUULUUULLL"],[33,52,6,"RDRDR"],[7,6,4,"DLU"]],"r":[22,50],"w":[29,38,46],"b":[36]},{"s":8,"p":[[13,12,10,"DDDDLUUUU"],[22,30,8,"RDDDLUU"],[15,7,4,"LUR"],[8,2,4,"RRU"],[56,55,19,"UUURDDDRRRRURDRU"],[5,50,10,"LLDDLDDDD"],[0,52,13,"RDDLDRRRDDDR"]],"w":[41,58],"b":[9,26]},{"s":8,"p":[[23,7,3,"UU"],[59,21,16,"RRRRUUULLLLUURR"],[17,31,13,"UURRRRDRDDR"],[44,29,16,"LLLLURRUUURRDDR"],[48,49,6,"DRRUL"],[46,51,6,"LDLL"],[0,25,5,"DDDR"]],"r":[6,54],"w":[4,52],"b":[20]},{"s":8,"p":[[35,29,10,"DDDRURUUU"],[42,18,4,"UUU"],[7,5,8,"DDLUUL"],[61,63,11,"RUUUURDDDD"],[3,2,11,"RDRDLLULU"],[56,48,6,"RRULL"],[33,44,18,"DLUUUUURDDDRRRDD"]],"w":[12,14,17],"b":[26]},{"s":8,"p":[[3,7,5,"RRRR"],[62,20,10,"LLLUURUUU"],[58,24,19,"URRRUULLUUULLLDD"],[40,57,14,"URUURDDDLDLDR"],[21,54,6,"RDDDD"],[12,63,10,"RRRDDDDDD"],[0,2,3,"RR"]],"r":[29],"w":[27,35],"b":[36,51]},{"s":8,"p":[[20,37,4,"RDD"],[25,6,17,"RULURRRURDRDRUUL"],[2,31,16,"RDDDRDDDRRUUUR"],[56,1,9,"UUUUUUUR"],[58,49,9,"UURULLDD"],[51,39,10,"DRRRRUUU"]],"r":[45,57],"w":[30,60],"b":[11]},{"s":8,"p":[[32,14,26,"DDDRUURULULURULURRRRDRR"],[28,6,17,"LLUURDRRDRRUUUL"],[60,51,5,"LLUR"],[44,46,7,"LURRDR"],[22,53,10,"DDRDDDLLU"]],"r":[5,52,54],"w":[17,19,25],"b":[30]},{"s":8,"p":[[58,45,11,"RRRRRUULL"],[44,18,6,"UUULL"],[30,4,6,"UULLU"],[54,57,9,"LLLULDLD"],[26,32,14,"DRUUUULLLDDDD"],[31,5,12,"DLLUURRUULL"],[56,10,9,"UURUUUUR"]],"w":[59],"b":[19,22]},{"s":8,"p":[[7,52,13,"LDDRDDDLLDL"],[21,15,4,"URR"],[35,37,3,"RR"],[16,49,6,"RDDDD"],[18,5,12,"ULLURRRDRUR"],[19,44,17,"RDRRDDDRDLLLLUUR"],[24,27,12,"DDDDRRUUUUR"]],"w":[39],"b":[14,46]},{"s":8,"p":[[1,50,17,"LDRRRRDDDDDDLLU"],[18,24,4,"LLD"],[39,55,7,"DLDDRU"],[56,48,14,"RUURRULULDLDD"],[29,27,9,"DRUULLLD"],[51,53,3,"RR"],[2,31,13,"RRRDRURDDD"]],"r":[45,61],"w":[12,13,23],"b":[20,52]},{"s":8,"p":[[32,43,18,"RUUURRRDDRRDLLDL"],[46,58,7,"LDLLLD"],[13,48,18,"URRDLDLLLDDLDLLD"],[16,18,5,"DRRU"],[49,56,3,"DL"],[59,23,10,"RRRRUUUUU"],[0,4,5,"RRRR"]],"r":[8,54],"w":[30,35],"b":[20,25]},{"s":8,"p":[[48,8,18,"UURURRRRUULLLLULD"],[34,24,11,"DRUUULLLD"],[5,23,11,"RRDLDDDRUU"],[63,46,18,"LLLLLURRUURDDRRUL"],[41,56,4,"DDL"],[20,3,4,"UUL"]],"r":[2],"w":[35],"b":[12,27]},{"s":8,"p":[[8,34,9,"RRRDLDD"],[58,61,4,"RRR"],[38,27,5,"LULL"],[55,57,14,"DLULULDLLLLDR"],[46,39,3,"RU"],[0,30,10,"RRRRDDRRD"],[31,7,6,"UULUR"],[36,24,14,"LDLLLURUULD"]],"r":[5,13],"w":[11,25,32],"u":[12,19,23,29,35,47,60,62]},{"s":8,"p":[[13,7,4,"URR"],[47,32,18,"ULDLDLLUULUULLDD"],[44,19,5,"UULU"],[63,56,13,"ULDLLLLULDL"],[29,4,11,"RRUULDLLUU"],[40,25,4,"RUU"],[3,2,8,"DLLLURR"]],"r":[37,42,48],"w":[51,58],"u":[6,8,15,17,27,41,49]},{"s":8,"p":[[10,26,3,"DD"],[31,12,12,"DDLLULLUURU"],[58,32,10,"RURULLULL"],[30,6,6,"URUUL"],[53,61,7,"RRDLL"],[50,41,7,"LDLUUR"],[21,28,3,"DL"],[16,14,15,"DRUULURRRRRDR"]],"r":[11,38,60],"w":[17,62],"u":[0,15,18,29,36,42,49,55]},{"s":8,"p":[[45,34,5,"LLLU"],[17,26,10,"UULDDDRR"],[31,14,4,"UUL"],[32,41,3,"RD"],[22,18,13,"DLLLUURULLDD"],[35,60,11,"RRRRDDDLLL"],[20,7,6,"RUURR"],[40,54,10,"DDRRURRRR"]],"r":[46,49,59],"w":[24],"u":[9,12,13,23,33,39,43,58]},{"s":8,"p":[[51,49,12,"LULULDDR"],[46,61,6,"LDRDL"],[20,56,16,"LLLDRDRDRDDLLLL"],[22,14,8,"LULURRD"],[36,63,7,"RRRDDD"],[7,27,8,"DDDLLLL"],[0,24,10,"RRRDLLLDD"]],"w":[40,41,42],"u":[2,12,18,29,47,50,53]},{"s":8,"p":[[41,33,9,"DDLUUUR"],[21,4,4,"UUL"],[58,19,17,"RURDRUULULDLUUUR"],[17,27,16,"DLUUURDRURDRDDL"],[7,6,7,"DDLUU"],[47,62,6,"LDRDL"],[37,38,6,"URRDL"]],"r":[50],"w":[23,56],"u":[5,10,15,31,36,57,63]},{"s":8,"p":[[28,23,11,"DDDRURRUUU"],[33,3,7,"RUUUUR"],[7,37,7,"DLLDDD"],[56,58,3,"RR"],[51,63,8,"DRRRURD"],[6,35,8,"LLDLDDD"],[8,42,13,"URDDLDDDRDRU"],[22,38,3,"DD"]],"r":[20,25,43,48],"u":[4,14,16,26,30,39,54,57]},{"s":8,"p":[[38,31,9,"DDDRUUUU"],[52,45,3,"RU"],[61,35,10,"LLLLURRUU"],[9,5,14,"LURRRDDDRUUUR"],[23,13,6,"UULDL"],[16,56,10,"RRDDDLLDD"],[22,44,6,"DLDLD"],[33,24,3,"UL"]],"r":[10,21,32],"u":[0,15,18,25,30,39,53,57]},{"s":8,"p":[[9,33,18,"URRDLDDDDLDDLUUUR"],[7,27,8,"LLDLDLD"],[61,39,6,"RURUU"],[0,24,6,"DDRDL"],[50,21,17,"RDRURURUURUULDL"],[44,29,6,"LURUR"]],"r":[4,37,58,63],"w":[15],"u":[6,11,23,25,35,54]},{"s":8,"p":[[37,35,5,"ULDL"],[25,3,14,"URRRRUULDLLUR"],[24,0,6,"UURUL"],[27,59,11,"LDLLDDDRRR"],[60,52,16,"RRRUUUUULDDDDLL"],[7,14,3,"DL"],[44,49,5,"LDLL"]],"r":[6,41,42,45],"u":[9,15,20,28,32,43,47]},{"s":8,"p":[[24,16,6,"DRUUL"],[61,63,7,"LURRRD"],[7,12,7,"DLULDL"],[40,49,9,"DDRRRULL"],[22,37,8,"RDDLULD"],[9,27,9,"LURRDDDR"],[4,47,16,"LDDRDDLLDRRRRR"]],"r":[21,41,62],"w":[46],"u":[0,14,17,28,30,48,55]},{"s":8,"p":[[46,47,6,"DDRUU"],[14,50,10,"DDLLDDDLL"],[60,5,13,"RUUURRUUUULL"],[9,12,6,"URRRD"],[0,24,4,"DDD"],[13,40,12,"DLLULDLDDLD"],[41,56,12,"RURDDDLLULD"]],"r":[26,27],"b":[51],"u":[4,8,19,38,44,58,62]},{"s":9,"p":[[8,7,9,"DLLLURR"],[54,19,10,"UUUUUURDD"],[37,4,8,"URUUURR"],[31,33,13,"LUURDRRRRDLL"],[46,51,8,"RURRRDR"],[44,42,5,"DLUL"],[69,66,4,"LLL"],[77,48,12,"RRRUULLLLUL"],[72,76,9,"RUURDDRR"]],"r":[32,57,63,70],"w":[15],"u":[10,12,17,28,41,49,53,65,68]},{"s":9,"p":[[13,5,3,"UR"],[40,69,6,"RDDDR"],[66,80,7,"RDRRRR"],[34,26,13,"DDLDRDRUUUUU"],[73,11,13,"LUUURUURULUR"],[58,17,16,"ULDLUURURRRURUR"],[36,8,18,"UUUURRRDDRRURURR"],[75,55,5,"LULU"]],"r":[42],"w":[14],"u":[4,9,10,41,56,64,67,71]},{"s":9,"p":[[18,72,19,"UURRDLDDLDRDLDDRDL"],[74,47,4,"UUU"],[24,59,6,"DDDLD"],[3,58,13,"DRURDDDDLDD"],[30,48,10,"RULLDDRD"],[16,15,14,"DDDDRUUUUULLD"],[66,80,11,"DRRRRUURDD"],[68,60,3,"RU"]],"r":[55,57,67],"w":[5,38],"u":[29,40,50,53,54,65,69,71]},{"s":9,"p":[[4,19,11,"LDLULLDDR"],[7,8,8,"LLDRRRU"],[66,51,17,"LLUUUURURRRRDDD"],[61,62,10,"UUUURDDDD"],[40,56,5,"LLDD"],[48,80,13,"DRRRDLDRRURD"],[30,27,18,"RRDDLDDDLLLLUUUUU"]],"r":[10,13],"w":[3,22],"b":[58],"u":[11,15,20,26,38,59,72]},{"s":9,"p":[[8,22,7,"LLLLDD"],[65,44,16,"RUURRURUUURRDDD"],[38,56,9,"LULDDRRD"],[51,14,21,"DLLDRDRRRUUULUUULLU"],[76,72,9,"LLLUULDD"],[0,21,10,"DDRUURRDD"],[61,69,3,"DL"],[11,32,8,"DDRDRUR"]],"w":[71],"b":[24],"u":[13,18,31,33,37,62,70,75]},{"s":9,"p":[[5,17,7,"DRURRD"],[1,12,12,"LDDDDRURURU"],[10,77,16,"RURRDDDLDRDDDRD"],[70,71,14,"URUULDLDDDRRU"],[38,75,8,"DRDDLDR"],[59,16,11,"UURURRULU"],[32,24,3,"UR"],[45,64,4,"RDD"],[73,56,6,"LUURR"]],"r":[19,76],"w":[26],"b":[55],"u":[8,22,23,29,34,46,54,66,78]},{"s":9,"p":[[41,63,17,"UUULLULLLDDDDDDD"],[74,16,15,"RRURRURURUUUUL"],[31,72,21,"DDLLUUUULDDDDDDDL"],[43,8,8,"ULUUURR"],[5,39,7,"LDDLDD"],[62,77,6,"DDLLL"],[42,65,8,"DLDLLDL"]],"r":[25,56,70],"w":[20,47,49],"b":[13],"u":[19,22,26,34,45,51,79]},{"s":9,"p":[[54,2,10,"UUUUUURR"],[20,3,4,"URU"],[66,52,17,"RRRRURUUUUULDDDD"],[31,15,12,"DRDDRUUUUU"],[8,4,7,"LLLDLU"],[32,10,13,"ULLDDDLUULUU"],[71,37,17,"DLLLLLLLLURRULUU"],[57,49,3,"RU"]],"w":[1,42],"u":[11,14,43,45,47,50,58,75]},{"s":9,"p":[[0,54,9,"DDRDLDDD"],[20,13,4,"URR"],[34,26,3,"RU"],[23,49,11,"LLDRDLLDRR"],[50,72,13,"RDDLLDLLLULD"],[62,77,10,"ULDDRDLLL"],[8,44,11,"DLDLDLDRRR"],[59,46,8,"LLDLULU"],[15,10,8,"ULLLLLD"]],"r":[7,14,29,37],"u":[2,12,18,25,35,39,53,65,76]},{"s":9,"p":[[42,50,3,"LD"],[78,69,6,"RRULL"],[72,44,16,"RRRRRUURURDRUU"],[23,25,7,"DRRRUL"],[4,6,3,"RR"],[17,12,18,"ULDLLLDLLULLURRRD"],[27,36,19,"URDRRDRDDDLUULLLU"],[56,38,9,"DLLURUUR"]],"r":[24,31,43],"w":[18,51],"b":[46],"u":[2,5,34,41,58,65,70,76]},{"s":9,"p":[[42,5,18,"LULULURRDRDRUULUL"],[11,4,4,"URR"],[53,80,4,"DDD"],[65,61,9,"DRRRUURR"],[50,7,11,"RRURUUUUL"],[30,28,11,"LULUULDDDR"],[46,78,13,"RRRDLDRRRRDL"],[64,56,3,"UR"],[40,73,10,"LLLLDDDDR"]],"w":[43],"b":[68],"u":[3,6,29,35,38,55,62,70,75]},{"s":9,"p":[[15,35,9,"DRDLDRRU"],[38,57,4,"DDR"],[9,65,11,"RRDDLDDDDR"],[5,49,9,"LDDDLDRD"],[8,26,5,"LDRD"],[70,50,5,"ULUL"],[74,0,17,"LLUUUUUURRRUULLL"],[41,14,5,"UUU"],[52,77,16,"RDDDLLULULDLDRR"]],"r":[6,48],"w":[32],"b":[20],"u":[16,18,22,23,28,44,56,60,79]},{"s":9,"p":[[11,10,10,"DDLLUUURD"],[65,79,7,"DRRRRR"],[51,34,4,"UUR"],[2,30,15,"RRRRDRDLLULLDD"],[7,58,14,"RDDDDLDRDLLLL"],[54,46,5,"UURD"],[73,22,13,"LURURUURRUU"],[80,32,13,"ULLLLLUURRUU"]],"r":[19],"w":[56],"u":[14,27,35,37,42,50,55,77]},{"s":9,"p":[[40,26,16,"LULUURURRRRRDD"],[31,80,10,"RRDRDDDDR"],[69,51,3,"UU"],[2,18,5,"LLDD"],[67,72,7,"DLLLL"],[10,27,18,"DDDRDRDDLLLURULUU"],[24,71,14,"LLURRRDDRDDDD"],[78,41,8,"LUULURU"]],"r":[21,56],"w":[6,75],"u":[0,7,13,32,55,59,60,73]},{"s":9,"p":[[0,39,15,"RRDRDRDLLLDRR"],[62,77,10,"LDRDLLULD"],[66,55,4,"LLU"],[20,50,20,"LULDDDDDDDRRRRUURU"],[15,5,7,"DRUULL"],[60,47,10,"UULLDLDLU"],[3,8,16,"RDRDDRRDDRUUUUU"]],"r":[46],"w":[11,58],"u":[7,28,49,52,64,69,75]},{"s":9,"p":[[16,40,7,"LLDDDL"],[2,74,17,"DRRDDLDLLLDDDDRR"],[25,21,15,"LDDDLLLLUULURR"],[67,70,6,"DRURR"],[27,10,6,"UUURD"],[64,75,6,"URDRD"],[57,3,19,"RRRRURULURUUULLLLL"],[78,62,5,"RRUU"]],"r":[46],"b":[38],"u":[11,15,18,51,61,66,77,80]},{"s":9,"p":[[20,75,12,"LDRDLDRDDDR"],[68,10,17,"ULULUURRULLULULD"],[3,7,15,"RDRURDRDDRUUUL"],[36,50,21,"DDDDRUURRDRDRRURUULL"],[0,27,4,"DDD"],[24,40,7,"DDLL"],[43,79,7,"RDDDDL"]],"r":[60],"w":[33,42],"b":[56],"u":[4,18,38,41,44,59,77]},{"s":9,"p":[[68,37,12,"DRUULLLLUUL"],[49,9,9,"LUULLULU"],[16,0,11,"ULLLLDLLUL"],[27,72,16,"DDRDLDRRRRDLLLL"],[23,80,10,"DRDRDDDRD"],[26,8,3,"UU"],[44,20,11,"ULULULLDLL"],[51,31,5,"LULU"]],"r":[2,53,62,79],"u":[6,17,24,33,39,40,45,78]}]/*LEVELS_END*/;
+
+const T_ROCK = 1, T_WATER = 2, T_BRIDGE = 3;
+const PACKS = [
+  { name: 'Seedlings', desc: 'Learn the ropes. 5×5 and 6×6 beds.' },
+  { name: 'Rock Garden', desc: 'Rocks block the way and need no filling.' },
+  { name: 'Water Garden', desc: 'Water cells count as 2 toward a vine’s length.' },
+  { name: 'Bridges', desc: 'Two vines cross on a bridge: one across, one down.' },
+  { name: 'Sunlit Garden', desc: 'Every vine must pass through a sun.' }
+];
+const COLORS = ['#e8505b', '#f39237', '#f5d03b', '#4f9de0', '#a77bd9', '#f48fb1', '#2fb5a3', '#a3d65c', '#f6f1e4', '#b8733f'];
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------------- storage ---------------- */
+const KEY = 'pipeDreamGarden.v1';
+const S = { done: {}, settings: { sound: true, haptics: true }, cur: null, seen: {} };
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== 'object') return;
+    S.done = d.done && typeof d.done === 'object' ? d.done : {};
+    Object.assign(S.settings, d.settings || {});
+    S.cur = d.cur || null;
+    S.seen = d.seen || {};
+  } catch (e) { /* storage unavailable or corrupt: start fresh */ }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore (private mode / quota) */ } }
+const doneCount = () => Object.keys(S.done).length;
+function maxDone() { let m = 0; for (const k in S.done) m = Math.max(m, +k); return m; }
+const isUnlocked = n => n <= maxDone() + 1;
+function nextLevel() {
+  if (S.cur && S.cur.n && !S.done[S.cur.n] && isUnlocked(S.cur.n)) return S.cur.n;
+  for (let n = 1; n <= LEVELS.length; n++) if (!S.done[n]) return n;
+  return LEVELS.length;
+}
+
+/* ---------------- sound (Web Audio) ---------------- */
+const Sound = {
+  ctx: null,
+  unlock() {
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+        this.ctx = new AC();
+        const b = this.ctx.createBuffer(1, 1, 22050), s = this.ctx.createBufferSource();
+        s.buffer = b; s.connect(this.ctx.destination); s.start(0);
+      }
+      if (this.ctx.state !== 'running') this.ctx.resume();
+    } catch (e) {}
+  },
+  tone(freq, dur, type = 'sine', vol = 0.12, delay = 0, slide = 0) {
+    if (!S.settings.sound || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const c = this.ctx, t = c.currentTime + delay;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  },
+  step(ratio) { this.tone(300 + Math.min(ratio, 1.3) * 420, 0.06, 'triangle', 0.06); },
+  back() { this.tone(260, 0.05, 'triangle', 0.04); },
+  pick() { this.tone(520, 0.06, 'sine', 0.07); },
+  exact() { [659, 784, 1047].forEach((f, i) => this.tone(f, 0.25, 'sine', 0.11, i * 0.07)); },
+  wrong() { this.tone(240, 0.22, 'triangle', 0.09, 0, 0.6); },
+  cut() { this.tone(170, 0.08, 'square', 0.03); },
+  hint() { [880, 1175].forEach((f, i) => this.tone(f, 0.18, 'sine', 0.08, i * 0.06)); },
+  win() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, 0.45, 'sine', 0.1, i * 0.09)); [262, 392].forEach(f => this.tone(f, 0.9, 'triangle', 0.05, 0.45)); }
+};
+
+/* ---------------- haptics ---------------- */
+const Haptic = {
+  lbl: null, last: 0,
+  setup() {
+    // iOS Safari has no navigator.vibrate. Safari 18+ gives a light tick when a
+    // native switch toggles, so we keep a hidden one around as a fallback.
+    if (navigator.vibrate) return;
+    const l = document.createElement('label'), i = document.createElement('input');
+    i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+    l.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    l.setAttribute('aria-hidden', 'true');
+    l.appendChild(i); document.body.appendChild(l); this.lbl = l;
+  },
+  buzz(ms = 8) {
+    if (!S.settings.haptics) return;
+    const now = performance.now();
+    if (now - this.last < 35) return;
+    this.last = now;
+    try {
+      if (navigator.vibrate) navigator.vibrate(ms);
+      else if (this.lbl) this.lbl.click();
+    } catch (e) {}
+  }
+};
+
+/* ---------------- colour helpers ---------------- */
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+function isLight(hex) { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 170; }
+
+/* ---------------- drawing primitives ---------------- */
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function drawSoil(ctx, x, y, s, alt) {
+  const g = s * 0.05;
+  rr(ctx, x + g, y + g, s - 2 * g, s - 2 * g, s * 0.16);
+  ctx.fillStyle = alt ? '#6d5642' : '#67513e'; ctx.fill();
+  ctx.fillStyle = 'rgba(255,240,210,.06)';
+  ctx.beginPath(); ctx.arc(x + s * 0.3, y + s * 0.32, s * 0.04, 0, 7); ctx.arc(x + s * 0.7, y + s * 0.66, s * 0.035, 0, 7); ctx.fill();
+}
+function drawRock(ctx, x, y, s) {
+  const g = s * 0.05;
+  rr(ctx, x + g, y + g, s - 2 * g, s - 2 * g, s * 0.16); ctx.fillStyle = '#3d2f22'; ctx.fill();
+  const stone = (cx, cy, rx, ry, c) => {
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.fillStyle = c; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx - rx * 0.25, cy - ry * 0.35, rx * 0.45, ry * 0.3, -0.3, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fill();
+  };
+  stone(x + s * 0.42, y + s * 0.56, s * 0.3, s * 0.24, '#8f8a80');
+  stone(x + s * 0.68, y + s * 0.38, s * 0.19, s * 0.16, '#a39d92');
+  stone(x + s * 0.7, y + s * 0.72, s * 0.13, s * 0.1, '#7d786f');
+}
+function drawWater(ctx, x, y, s) {
+  const g = s * 0.05;
+  rr(ctx, x + g, y + g, s - 2 * g, s - 2 * g, s * 0.16);
+  const gr = ctx.createLinearGradient(x, y, x, y + s); gr.addColorStop(0, '#6fb6e3'); gr.addColorStop(1, '#3f8cc4');
+  ctx.fillStyle = gr; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = Math.max(1, s * 0.035); ctx.lineCap = 'round';
+  for (const yy of [0.3, 0.52, 0.74]) {
+    ctx.beginPath();
+    ctx.moveTo(x + s * 0.18, y + s * yy);
+    ctx.quadraticCurveTo(x + s * 0.34, y + s * (yy - 0.07), x + s * 0.5, y + s * yy);
+    ctx.quadraticCurveTo(x + s * 0.66, y + s * (yy + 0.07), x + s * 0.82, y + s * yy);
+    ctx.stroke();
+  }
+}
+function drawWaterBadge(ctx, x, y, s) {
+  const r = s * 0.15, cx = x + s - r - s * 0.06, cy = y + r + s * 0.06;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = '#2f78b0'; ctx.fill();
+  ctx.lineWidth = Math.max(1, s * 0.025); ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '800 ' + (r * 1.15) + 'px -apple-system,system-ui,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('2', cx, cy + r * 0.05);
+}
+function drawBridge(ctx, x, y, s) {
+  const g = s * 0.05;
+  rr(ctx, x + g, y + g, s - 2 * g, s - 2 * g, s * 0.16); ctx.fillStyle = '#3b6e93'; ctx.fill();
+  const w = s * 0.5, o = (s - w) / 2;
+  ctx.fillStyle = '#c8955c'; ctx.fillRect(x + g, y + o, s - 2 * g, w);
+  ctx.fillStyle = '#d9a86c'; ctx.fillRect(x + o, y + g, w, s - 2 * g);
+  ctx.strokeStyle = 'rgba(80,50,20,.35)'; ctx.lineWidth = Math.max(1, s * 0.02);
+  for (let k = 1; k < 4; k++) {
+    ctx.beginPath(); ctx.moveTo(x + o, y + g + k * (s - 2 * g) / 4); ctx.lineTo(x + o + w, y + g + k * (s - 2 * g) / 4); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(80,50,20,.55)'; ctx.strokeRect(x + o, y + g, w, s - 2 * g);
+}
+function drawSunBase(ctx, x, y, s, lit) {
+  const cx = x + s / 2, cy = y + s / 2;
+  const gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 0.5);
+  gr.addColorStop(0, lit ? 'rgba(255,224,102,.75)' : 'rgba(255,214,90,.45)'); gr.addColorStop(1, 'rgba(255,214,90,0)');
+  ctx.fillStyle = gr; ctx.fillRect(x, y, s, s);
+  ctx.strokeStyle = lit ? '#ffd84d' : 'rgba(255,210,80,.8)'; ctx.lineWidth = Math.max(1.2, s * 0.05); ctx.lineCap = 'round';
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4 + Math.PI / 8;
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * s * 0.27, cy + Math.sin(a) * s * 0.27);
+    ctx.lineTo(cx + Math.cos(a) * s * 0.41, cy + Math.sin(a) * s * 0.41); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, s * 0.17, 0, 7); ctx.fillStyle = '#f7cd3c'; ctx.fill();
+}
+function drawSunBadge(ctx, x, y, s, lit) {
+  const r = s * 0.11, cx = x + r + s * 0.08, cy = y + r + s * 0.08;
+  ctx.beginPath(); ctx.arc(cx, cy, r * 1.25, 0, 7); ctx.fillStyle = 'rgba(60,40,10,.35)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = lit ? '#ffe066' : '#f2c230'; ctx.fill();
+}
+function drawSeed(ctx, cx, cy, s, color, num, ring) {
+  const r = s * 0.34;
+  // sprout
+  ctx.fillStyle = '#6aa84f';
+  ctx.beginPath(); ctx.ellipse(cx + r * 0.42, cy - r * 0.98, r * 0.34, r * 0.17, -0.6, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx - r * 0.12, cy - r * 1.0, r * 0.28, r * 0.14, 0.6, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.lineWidth = Math.max(1.5, s * 0.05); ctx.strokeStyle = shade(color, -0.4); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx - r * 0.35, cy - r * 0.4, r * 0.32, r * 0.18, -0.6, 0, 7);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill();
+  if (ring) {
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, ring.f));
+    ctx.lineWidth = Math.max(2, s * 0.065); ctx.lineCap = 'round'; ctx.strokeStyle = ring.c; ctx.stroke();
+  }
+  ctx.fillStyle = isLight(color) ? '#3a3020' : '#fff';
+  ctx.font = '800 ' + (s * (num > 9 ? 0.32 : 0.38)) + 'px -apple-system,system-ui,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(num), cx, cy + s * 0.015);
+}
+function drawFlower(ctx, cx, cy, s, color, state, k, rot) {
+  // state: 0 bud, 1 bloom, 2 wilted ; k = bloom scale 0..1+
+  const r = s * 0.4;
+  const scale = state === 1 ? 0.55 + 0.45 * k : 0.55;
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(rot || 0);
+  if (state === 2) ctx.globalAlpha = 0.65;
+  const pc = state === 2 ? shade(color, -0.25) : color;
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3;
+    ctx.beginPath();
+    ctx.ellipse(Math.cos(a) * r * 0.5 * scale, Math.sin(a) * r * 0.5 * scale, r * 0.46 * scale, r * 0.27 * scale, a, 0, 7);
+    ctx.fillStyle = pc; ctx.fill();
+    ctx.lineWidth = Math.max(1, s * 0.03); ctx.strokeStyle = shade(color, -0.4); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.3 * Math.max(scale, 0.7), 0, 7);
+  ctx.fillStyle = state === 1 ? '#ffd23f' : state === 2 ? '#8a7a5a' : '#9bbf5a'; ctx.fill();
+  ctx.lineWidth = Math.max(1, s * 0.03); ctx.strokeStyle = 'rgba(60,40,10,.45)'; ctx.stroke();
+  ctx.restore();
+  if (state === 2) {
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.44, 0, 7);
+    ctx.lineWidth = Math.max(2, s * 0.05); ctx.setLineDash([s * 0.08, s * 0.07]); ctx.strokeStyle = '#ff7b6b'; ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+function vineStroke(ctx, pts, s, color) {
+  if (pts.length < 2) return;
+  const line = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); };
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // leaves
+  ctx.fillStyle = '#5f9e3f';
+  for (let i = 1; i < pts.length; i++) {
+    if (i % 2) continue;
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+    const side = (i / 2) % 2 ? 1 : -1, nx = -dy / len * side, ny = dx / len * side;
+    ctx.beginPath();
+    ctx.ellipse(mx + nx * s * 0.2, my + ny * s * 0.2, s * 0.14, s * 0.07, Math.atan2(ny, nx) + side * 0.5, 0, 7);
+    ctx.fill();
+  }
+  line(); ctx.strokeStyle = shade(color, -0.42); ctx.lineWidth = s * 0.38; ctx.stroke();
+  line(); ctx.strokeStyle = color; ctx.lineWidth = s * 0.28; ctx.stroke();
+  line(); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = s * 0.07; ctx.stroke();
+}
+
+/* ---------------- game state ---------------- */
+let G = null;      // current level
+let D = null;      // current drag
+const board = $('#board'), bctx = board.getContext('2d');
+let BS = 300, CS = 60, DPR = 1, raf = 0;
+
+function decode(n) {
+  const o = LEVELS[n - 1], N = o.s, C = N * N;
+  const tiles = new Int8Array(C), suns = new Uint8Array(C);
+  (o.r || []).forEach(i => tiles[i] = T_ROCK);
+  (o.w || []).forEach(i => tiles[i] = T_WATER);
+  (o.b || []).forEach(i => tiles[i] = T_BRIDGE);
+  (o.u || []).forEach(i => suns[i] = 1);
+  const step = { U: -N, D: N, L: -1, R: 1 };
+  const pairs = o.p.map(([a, b, len]) => ({ a, b, len }));
+  const sol = o.p.map(([a, , , dirs]) => { const c = [a]; for (const ch of dirs) c.push(c[c.length - 1] + step[ch]); return c; });
+  const endOwner = new Int16Array(C).fill(-1);
+  pairs.forEach((p, k) => { endOwner[p.a] = k; endOwner[p.b] = k; });
+  return { n, N, C, tiles, suns, pairs, sol, endOwner, hasSun: !!(o.u && o.u.length), hasWater: !!(o.w && o.w.length), hasBridge: !!(o.b && o.b.length), hasRock: !!(o.r && o.r.length) };
+}
+
+const otherEnd = (p, cell) => G.pairs[p].a === cell ? G.pairs[p].b : G.pairs[p].a;
+const weight = i => G.tiles[i] === T_WATER ? 2 : 1;
+const vineLen = v => v.reduce((s, x) => s + weight(x), 0);
+const isConnected = (p, v = G.vines[p]) => v.length >= 2 && G.endOwner[v[0]] === p && v[v.length - 1] === otherEnd(p, v[0]);
+const hasSunOn = v => v.some(x => G.suns[x]);
+function isCorrect(p) {
+  const v = G.vines[p];
+  return isConnected(p) && vineLen(v) === G.pairs[p].len && (!G.hasSun || hasSunOn(v));
+}
+function lenState(p) {
+  const v = G.vines[p], L = G.pairs[p].len, len = vineLen(v);
+  return { len, L, st: len < L ? 'short' : len === L ? 'exact' : 'long' };
+}
+// key identifying the occupied slot (bridges have two lanes)
+function slotKey(v, k) {
+  const x = v[k];
+  if (G.tiles[x] !== T_BRIDGE) return x;
+  const nb = k > 0 ? v[k - 1] : v[k + 1];
+  const horiz = nb === undefined ? true : Math.abs(nb - x) === 1;
+  return G.C + x * 2 + (horiz ? 0 : 1);
+}
+function isFull() {
+  const used = new Set();
+  G.vines.forEach(v => v.forEach((x, k) => used.add(slotKey(v, k))));
+  for (let i = 0; i < G.C; i++) {
+    const t = G.tiles[i];
+    if (t === T_ROCK) continue;
+    if (t === T_BRIDGE) { if (!used.has(G.C + i * 2) || !used.has(G.C + i * 2 + 1)) return false; }
+    else if (!used.has(i)) return false;
+  }
+  return true;
+}
+const isSolved = () => G.pairs.every((_, p) => isCorrect(p)) && isFull();
+
+function startLevel(n, fresh) {
+  n = clamp(n, 1, LEVELS.length);
+  G = decode(n);
+  G.vines = G.pairs.map(() => []);
+  G.undo = []; G.moves = 0; G.hints = 0; G.solved = false;
+  G.bloomAt = G.pairs.map(() => 0); G.growAt = 0; G.growP = -1; G.flash = null;
+  if (!fresh && S.cur && S.cur.n === n && Array.isArray(S.cur.vines) && S.cur.vines.length === G.pairs.length) {
+    G.vines = S.cur.vines.map(v => Array.isArray(v) ? v.filter(x => x >= 0 && x < G.C) : []);
+    G.moves = S.cur.moves | 0; G.hints = S.cur.hints | 0;
+    if (isSolved()) { G.vines = G.pairs.map(() => []); G.moves = 0; }
+  }
+  refreshBloom(true);
+  S.cur = { n, vines: G.vines, moves: G.moves, hints: G.hints }; save();
+  $('#gTitle').textContent = 'Level ' + n;
+  const pk = Math.floor((n - 1) / 30);
+  $('#gSub').textContent = PACKS[pk].name + ' · ' + G.N + '×' + G.N;
+  $('#bNext').style.display = 'none'; $('#bHint').style.display = '';
+  hideOverlay('#win');
+  buildLegend();
+  show('game');
+  layout();
+  updateHud();
+  maybeTip(n);
+}
+function saveCur() { S.cur = { n: G.n, vines: G.vines, moves: G.moves, hints: G.hints }; save(); }
+
+function refreshBloom(silent) {
+  const now = performance.now();
+  G.pairs.forEach((_, p) => {
+    const ok = isCorrect(p);
+    if (ok && !G.bloomAt[p]) G.bloomAt[p] = silent ? now - 5000 : now;
+    else if (!ok) G.bloomAt[p] = 0;
+  });
+}
+
+/* ---------------- HUD ---------------- */
+function updateHud() {
+  if (!G) return;
+  const best = S.done[G.n];
+  $('#moves').innerHTML = 'Moves <b>' + G.moves + '</b>' + (best ? '<br>Best ' + best : '<br>&nbsp;');
+  const st = $('#status');
+  if (G.solved) { st.innerHTML = '<span class="exact">The garden is in full bloom ✿</span>'; return; }
+  if (D) {
+    const { len, L, st: s } = lenState(D.p);
+    const msg = s === 'short' ? (L - len) + ' to go' : s === 'exact' ? (isConnected(D.p) ? 'exact ✓' : 'exact length, now reach the flower') : (len - L) + ' too long';
+    st.innerHTML = '<span class="dot" style="background:' + COLORS[D.p % COLORS.length] + '"></span>' +
+      '<span class="' + s + '">' + len + ' / ' + L + ' · ' + msg + '</span>';
+    return;
+  }
+  const bloomed = G.pairs.filter((_, p) => isCorrect(p)).length;
+  const conn = G.pairs.filter((_, p) => isConnected(p)).length;
+  if (bloomed === G.pairs.length) st.textContent = 'Every vine blooms, now fill every cell';
+  else if (conn === G.pairs.length) st.innerHTML = '<span class="long">All connected, but some lengths are off</span>';
+  else st.textContent = bloomed ? bloomed + ' of ' + G.pairs.length + ' flowers in bloom' : 'Drag from a seed to its flower';
+}
+function buildLegend() {
+  const items = [];
+  if (G.hasRock) items.push(['rock', 'Rock: blocked']);
+  if (G.hasWater) items.push(['water', 'Water counts 2']);
+  if (G.hasBridge) items.push(['bridge', 'Bridge: cross both ways']);
+  if (G.hasSun) items.push(['sun', 'Each vine needs a sun']);
+  const el = $('#legend'); el.innerHTML = '';
+  for (const [t, label] of items) {
+    const sp = document.createElement('span');
+    sp.appendChild(tileIcon(t, 20)); sp.appendChild(document.createTextNode(label));
+    el.appendChild(sp);
+  }
+}
+function tileIcon(t, size) {
+  const c = document.createElement('canvas'), d = 3;
+  c.width = c.height = size * d; c.style.width = c.style.height = size + 'px';
+  const x = c.getContext('2d'); x.scale(d, d);
+  if (t === 'rock') drawRock(x, 0, 0, size);
+  else if (t === 'water') { drawWater(x, 0, 0, size); }
+  else if (t === 'bridge') drawBridge(x, 0, 0, size);
+  else if (t === 'sun') { drawSoil(x, 0, 0, size); drawSunBase(x, 0, 0, size, true); }
+  return c;
+}
+
+/* ---------------- layout + render ---------------- */
+function layout() {
+  if (!G) return;
+  const wrap = $('#boardWrap');
+  const w = wrap.clientWidth - 20, h = wrap.clientHeight - 8;
+  BS = Math.max(120, Math.floor(Math.min(w, h, 640)));
+  CS = BS / G.N;
+  DPR = Math.min(3, window.devicePixelRatio || 1);
+  board.style.width = board.style.height = BS + 'px';
+  board.width = board.height = Math.round(BS * DPR);
+  requestDraw();
+}
+function requestDraw() { if (!raf) raf = requestAnimationFrame(draw); }
+const easeOutBack = t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const center = i => [(i % G.N + 0.5) * CS, (Math.floor(i / G.N) + 0.5) * CS];
+
+function draw(now) {
+  raf = 0;
+  if (!G || !$('#game').classList.contains('active')) return;
+  now = now || performance.now();
+  let animating = false;
+  const ctx = bctx, N = G.N, s = CS;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, BS, BS);
+  rr(ctx, 0, 0, BS, BS, Math.min(16, s * 0.25)); ctx.fillStyle = '#4a3828'; ctx.fill();
+
+  const litSun = new Set();
+  G.vines.forEach(v => v.forEach(x => { if (G.suns[x]) litSun.add(x); }));
+  for (let i = 0; i < G.C; i++) {
+    const x = (i % N) * s, y = Math.floor(i / N) * s, t = G.tiles[i];
+    if (t === T_ROCK) drawRock(ctx, x, y, s);
+    else if (t === T_WATER) drawWater(ctx, x, y, s);
+    else if (t === T_BRIDGE) drawBridge(ctx, x, y, s);
+    else drawSoil(ctx, x, y, s, ((i % N) + Math.floor(i / N)) % 2);
+    if (G.suns[i]) drawSunBase(ctx, x, y, s, litSun.has(i));
+  }
+  // vines
+  G.vines.forEach((v, p) => {
+    if (v.length < 2) return;
+    const pts = v.map(center);
+    if (p === G.growP && now - G.growAt < 110) {
+      const t = (now - G.growAt) / 110, a = pts[pts.length - 2], b = pts[pts.length - 1];
+      pts[pts.length - 1] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      animating = true;
+    }
+    let col = COLORS[p % COLORS.length];
+    vineStroke(ctx, pts, s, col);
+    if (G.flash && G.flash.p === p && now - G.flash.t < 900) {
+      const a = 1 - (now - G.flash.t) / 900;
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.forEach(q => ctx.lineTo(q[0], q[1]));
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.7 * a) + ')'; ctx.lineWidth = s * 0.5; ctx.stroke();
+      animating = true;
+    }
+  });
+  // vertical-lane vines pass over bridges
+  for (let i = 0; i < G.C; i++) {
+    if (G.tiles[i] !== T_BRIDGE) continue;
+    G.vines.forEach((v, p) => {
+      const k = v.indexOf(i);
+      if (k < 0 || slotKey(v, k) !== G.C + i * 2 + 1) return;
+      const [cx, cy] = center(i), col = COLORS[p % COLORS.length];
+      ctx.lineCap = 'butt';
+      ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.5); ctx.lineTo(cx, cy + s * 0.5);
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = s * 0.5; ctx.stroke();
+      ctx.strokeStyle = shade(col, -0.42); ctx.lineWidth = s * 0.38; ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = s * 0.28; ctx.stroke();
+    });
+  }
+  // badges above vines
+  for (let i = 0; i < G.C; i++) {
+    const x = (i % N) * s, y = Math.floor(i / N) * s;
+    if (G.tiles[i] === T_WATER) drawWaterBadge(ctx, x, y, s);
+    if (G.suns[i]) drawSunBadge(ctx, x, y, s, litSun.has(i));
+  }
+  // endpoints
+  G.pairs.forEach((pr, p) => {
+    const col = COLORS[p % COLORS.length], v = G.vines[p];
+    let ring = null;
+    if (v.length > 1) {
+      const { len, L, st } = lenState(p);
+      ring = { f: len / L, c: isCorrect(p) ? '#7be07f' : st === 'long' ? '#ff6b5e' : st === 'exact' ? '#b5f0a0' : '#ffc14d' };
+    }
+    const [sx, sy] = center(pr.a);
+    drawSeed(ctx, sx, sy, s, col, pr.len, ring);
+    const [fx, fy] = center(pr.b);
+    let state = 0, k = 0, rot = 0;
+    if (G.bloomAt[p]) {
+      state = 1;
+      const t = clamp((now - G.bloomAt[p]) / 550, 0, 1);
+      k = easeOutBack(t); rot = (1 - t) * -0.8;
+      if (t < 1) animating = true;
+      if (G.solved && G.winAt) { const w = (now - G.winAt) / 1000; if (w < 2.5) { k *= 1 + 0.12 * Math.sin(w * 9 + p) * (1 - w / 2.5); animating = true; } }
+    } else if (isConnected(p)) state = 2;
+    if (D && D.p === p && !isConnected(p)) {
+      const pulse = 0.5 + 0.5 * Math.sin(now / 160);
+      ctx.beginPath(); ctx.arc(fx, fy, s * (0.42 + 0.05 * pulse), 0, 7);
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.35 * pulse) + ')'; ctx.lineWidth = Math.max(2, s * 0.05); ctx.stroke();
+      animating = true;
+    }
+    drawFlower(ctx, fx, fy, s, col, state, k, rot);
+  });
+  // live length bubble
+  if (D && G.vines[D.p].length > 1) {
+    const { len, L, st } = lenState(D.p);
+    const txt = len + ' / ' + L, sub = st === 'short' ? 'too short' : st === 'exact' ? 'exact' : 'too long';
+    const fs = clamp(s * 0.36, 14, 22);
+    ctx.font = '800 ' + fs + 'px -apple-system,system-ui,sans-serif';
+    const w = Math.max(ctx.measureText(txt).width, fs * 3.3) + fs * 1.1, h = fs * 2.05;
+    let bx = clamp(D.x, w / 2 + 2, BS - w / 2 - 2), by = D.y - s * 0.9 - h / 2 - 6;
+    if (by - h / 2 < 2) by = D.y + s * 0.9 + h / 2;
+    ctx.fillStyle = st === 'short' ? '#e19a2c' : st === 'exact' ? '#3f9a46' : '#d9534f';
+    ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 8;
+    rr(ctx, bx - w / 2, by - h / 2, w, h, h * 0.35); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, bx, by - fs * 0.32);
+    ctx.font = '700 ' + (fs * 0.55) + 'px -apple-system,system-ui,sans-serif';
+    ctx.fillText(sub.toUpperCase(), bx, by + fs * 0.55);
+  }
+  if (animating) requestDraw();
+}
+
+/* ---------------- input ---------------- */
+function cellAt(e) {
+  const r = board.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  const c = Math.floor(x / CS), rw = Math.floor(y / CS);
+  return { x, y, cell: (c < 0 || rw < 0 || c >= G.N || rw >= G.N) ? -1 : rw * G.N + c, c, r: rw };
+}
+const snapshot = () => G.vines.map(v => v.slice());
+
+board.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  Sound.unlock();
+  if (!G || G.solved || D) return;
+  const { x, y, cell } = cellAt(e);
+  if (cell < 0) return;
+  const before = JSON.stringify(G.vines);
+  const eo = G.endOwner[cell];
+  let p = -1;
+  if (eo >= 0) {
+    p = eo;
+    G.vines[p] = [cell];
+  } else {
+    // pick a vine passing through this cell (a bridge may hold two)
+    for (let q = 0; q < G.vines.length; q++) {
+      const k = G.vines[q].indexOf(cell);
+      if (k >= 0) { p = q; G.vines[q].length = k + 1; break; }
+    }
+  }
+  if (p < 0) return;
+  try { board.setPointerCapture(e.pointerId); } catch (err) {}
+  D = { p, id: e.pointerId, x, y, before, snap: snapshot() };
+  Sound.pick(); Haptic.buzz(6);
+  refreshBloom(); updateHud(); requestDraw();
+}, { passive: false });
+
+board.addEventListener('pointermove', e => {
+  if (!D || e.pointerId !== D.id) return;
+  e.preventDefault();
+  const { x, y, r, c } = cellAt(e);
+  D.x = x; D.y = y;
+  const rr_ = clamp(r, 0, G.N - 1), cc = clamp(c, 0, G.N - 1);
+  dragTo(rr_, cc);
+  requestDraw();
+}, { passive: false });
+
+function endDrag(e) {
+  if (!D || (e && e.pointerId !== D.id)) return;
+  const p = D.p;
+  if (G.vines[p].length === 1) G.vines[p] = [];
+  const now = JSON.stringify(G.vines);
+  if (now !== D.before) {
+    G.undo.push(D.before); if (G.undo.length > 300) G.undo.shift();
+    G.moves++;
+  }
+  D = null;
+  refreshBloom();
+  afterMove();
+}
+board.addEventListener('pointerup', endDrag);
+board.addEventListener('pointercancel', endDrag);
+board.addEventListener('lostpointercapture', endDrag);
+
+function dragTo(r, c) {
+  for (let guard = 0; guard < 40; guard++) {
+    const v = G.vines[D.p], h = v[v.length - 1], hr = Math.floor(h / G.N), hc = h % G.N;
+    if (hr === r && hc === c) return;
+    const dr = r - hr, dc = c - hc;
+    const primV = Math.abs(dr) >= Math.abs(dc);
+    const first = primV ? (hr + Math.sign(dr)) * G.N + hc : hr * G.N + hc + Math.sign(dc);
+    if (tryStep(first)) continue;
+    if (dr && dc) {
+      const second = primV ? hr * G.N + hc + Math.sign(dc) : (hr + Math.sign(dr)) * G.N + hc;
+      if (tryStep(second)) continue;
+    }
+    return;
+  }
+}
+
+function tryStep(n) {
+  const p = D.p, v = G.vines[p], h = v[v.length - 1], N = G.N;
+  const adj = (Math.abs(n - h) === N) || (Math.abs(n - h) === 1 && Math.floor(n / N) === Math.floor(h / N));
+  if (!adj || n < 0 || n >= G.C) return false;
+  const idx = v.indexOf(n);
+  if (idx >= 0) { // drag back over own vine: shorten
+    v.length = idx + 1;
+    recomputeOthers();
+    Sound.back(); Haptic.buzz(4);
+    updateHud(); refreshBloom();
+    return true;
+  }
+  if (isConnected(p)) return false;
+  if (G.tiles[h] === T_BRIDGE && v.length >= 2 && n - h !== h - v[v.length - 2]) return false; // go straight over bridges
+  const t = G.tiles[n];
+  if (t === T_ROCK) return false;
+  const eo = G.endOwner[n];
+  if (eo >= 0 && eo !== p) return false;
+  if (t === T_BRIDGE) {
+    const d = n - h, n2 = n + d;
+    const sameRow = Math.abs(d) === 1;
+    if (n2 < 0 || n2 >= G.C || (sameRow && Math.floor(n2 / N) !== Math.floor(n / N))) return false;
+    if (G.tiles[n2] === T_ROCK || G.tiles[n2] === T_BRIDGE) return false;
+  }
+  v.push(n);
+  const cut = recomputeOthers();
+  G.growP = p; G.growAt = performance.now();
+  const { len, L, st } = lenState(p);
+  if (isConnected(p)) {
+    if (isCorrect(p)) { Sound.exact(); Haptic.buzz(25); }
+    else { Sound.wrong(); Haptic.buzz(40); }
+  } else {
+    if (cut) Sound.cut(); else Sound.step(len / L);
+    Haptic.buzz(st === 'long' ? 14 : 6);
+  }
+  refreshBloom(); updateHud();
+  return true;
+}
+
+// Other vines are recomputed from the snapshot taken at drag start, so a vine
+// that gets cut springs back if you retreat during the same drag.
+function recomputeOthers() {
+  const p = D.p, cur = G.vines[p], used = new Set();
+  cur.forEach((_, k) => used.add(slotKey(cur, k)));
+  let cut = false;
+  for (let q = 0; q < G.vines.length; q++) {
+    if (q === p) continue;
+    const s = D.snap[q];
+    let k = 0;
+    while (k < s.length && !used.has(slotKey(s, k))) k++;
+    const nv = k <= 1 ? (k === s.length ? s.slice() : []) : s.slice(0, k);
+    if (nv.length !== G.vines[q].length) cut = cut || nv.length < G.vines[q].length;
+    G.vines[q] = nv;
+  }
+  return cut;
+}
+
+function afterMove() {
+  saveCur();
+  updateHud();
+  requestDraw();
+  if (!G.solved && isSolved()) win();
+}
+
+/* ---------------- controls ---------------- */
+$('#bUndo').addEventListener('click', () => {
+  if (!G || G.solved || !G.undo.length) return;
+  G.vines = JSON.parse(G.undo.pop());
+  Sound.back(); Haptic.buzz(8);
+  refreshBloom(true); afterMove();
+});
+$('#bRestart').addEventListener('click', () => {
+  if (!G) return;
+  if (G.solved) { startLevel(G.n, true); return; }
+  if (G.vines.every(v => !v.length) && !G.moves) return;
+  G.vines = G.pairs.map(() => []); G.undo = []; G.moves = 0; G.hints = 0;
+  Sound.cut(); Haptic.buzz(15);
+  refreshBloom(true); afterMove();
+});
+$('#bHint').addEventListener('click', () => {
+  if (!G || G.solved) return;
+  const same = (a, b) => a.length === b.length && (a.every((x, i) => x === b[i]) || a.every((x, i) => x === b[b.length - 1 - i]));
+  let p = -1;
+  // prefer the vine you touched last if it is wrong, else the first wrong one
+  const order = G.pairs.map((_, i) => i);
+  if (G.growP >= 0) { order.splice(order.indexOf(G.growP), 1); order.unshift(G.growP); }
+  for (const q of order) if (!same(G.vines[q], G.sol[q])) { p = q; break; }
+  if (p < 0) return;
+  G.undo.push(JSON.stringify(G.vines));
+  G.vines[p] = G.sol[p].slice();
+  D = { p, snap: snapshot() }; recomputeOthers(); D = null;
+  G.moves++; G.hints++;
+  G.flash = { p, t: performance.now() };
+  Sound.hint(); Haptic.buzz(15);
+  refreshBloom(); afterMove();
+});
+$('#bNext').addEventListener('click', () => startLevel(Math.min(G.n + 1, LEVELS.length)));
+$('#gBack').addEventListener('click', () => show('select'));
+
+function win() {
+  G.solved = true; G.winAt = performance.now();
+  const n = G.n, prev = S.done[n];
+  S.done[n] = prev ? Math.min(prev, G.moves) : G.moves;
+  S.cur = null; save();
+  Sound.win(); Haptic.buzz(60);
+  confetti();
+  updateHud();
+  $('#bHint').style.display = 'none';
+  $('#bNext').style.display = n < LEVELS.length ? '' : 'none';
+  const perfect = G.moves === G.pairs.length && !G.hints;
+  $('#winStats').innerHTML = 'Level ' + n + ' solved in <b>' + G.moves + '</b> move' + (G.moves === 1 ? '' : 's') +
+    (perfect ? ' · perfect!' : '') + (G.hints ? '<br>' + G.hints + ' hint' + (G.hints > 1 ? 's' : '') + ' used' : '') +
+    (prev ? '<br>Best: ' + S.done[n] : '') + (n === LEVELS.length ? '<br>You finished every garden! 🌸' : '');
+  $('#wNext').style.display = n < LEVELS.length ? '' : 'none';
+  drawWinArt();
+  setTimeout(() => { if (G && G.solved && G.n === n && $('#game').classList.contains('active')) showOverlay('#win'); }, 1100);
+  requestDraw();
+}
+$('#wNext').addEventListener('click', () => { hideOverlay('#win'); startLevel(G.n + 1); });
+$('#wReplay').addEventListener('click', () => { hideOverlay('#win'); startLevel(G.n, true); });
+$('#wLevels').addEventListener('click', () => { hideOverlay('#win'); show('select'); });
+$('#win').addEventListener('click', e => { if (e.target.id === 'win') hideOverlay('#win'); });
+
+function drawWinArt() {
+  const c = $('#winArt'), x = c.getContext('2d');
+  x.clearRect(0, 0, 200, 120);
+  [[50, 70, 0], [100, 55, 5], [150, 70, 3]].forEach(([cx, cy, ci]) => {
+    x.strokeStyle = '#5f9e3f'; x.lineWidth = 6; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(cx, 118); x.quadraticCurveTo(cx - 12, (cy + 118) / 2, cx, cy); x.stroke();
+    drawFlower(x, cx, cy, 70, COLORS[ci], 1, 1, 0);
+  });
+}
+
+/* ---------------- confetti ---------------- */
+const fx = $('#fx'), fxc = fx.getContext('2d');
+let petals = [], fxRaf = 0;
+function confetti() {
+  const W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1);
+  fx.width = W * d; fx.height = H * d; fxc.setTransform(d, 0, 0, d, 0, 0);
+  const r = board.getBoundingClientRect();
+  petals = [];
+  for (let i = 0; i < 90; i++) {
+    petals.push({
+      x: r.left + Math.random() * r.width, y: r.top + r.height * (0.2 + Math.random() * 0.6),
+      vx: (Math.random() - 0.5) * 7, vy: -4 - Math.random() * 7, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+      s: 5 + Math.random() * 6, c: COLORS[i % COLORS.length], life: 0
+    });
+  }
+  const t0 = performance.now();
+  cancelAnimationFrame(fxRaf);
+  const tick = (now) => {
+    const t = now - t0;
+    fxc.clearRect(0, 0, W, H);
+    for (const p of petals) {
+      p.vy += 0.22; p.vx *= 0.985; p.vy = Math.min(p.vy, 3.2);
+      p.x += p.vx + Math.sin((t + p.s * 100) / 300) * 0.6; p.y += p.vy; p.rot += p.vr;
+      fxc.save(); fxc.translate(p.x, p.y); fxc.rotate(p.rot);
+      fxc.globalAlpha = clamp(1 - (t - 1800) / 700, 0, 1);
+      fxc.beginPath(); fxc.ellipse(0, 0, p.s, p.s * 0.55, 0, 0, 7); fxc.fillStyle = p.c; fxc.fill();
+      fxc.restore();
+    }
+    if (t < 2500) fxRaf = requestAnimationFrame(tick); else fxc.clearRect(0, 0, W, H);
+  };
+  fxRaf = requestAnimationFrame(tick);
+}
+
+/* ---------------- overlays / tips ---------------- */
+function showOverlay(sel) { $(sel).classList.add('show'); }
+function hideOverlay(sel) { $(sel).classList.remove('show'); }
+function modal(title, html, buttons, art) {
+  $('#mTitle').textContent = title;
+  $('#mBody').innerHTML = html;
+  const a = $('#mArt'); a.innerHTML = '';
+  if (art) { const c = tileIcon(art, 64); c.className = 'tipart'; a.appendChild(c); }
+  const b = $('#mBtns'); b.innerHTML = '';
+  for (const bt of buttons) {
+    const el = document.createElement('button');
+    el.className = 'btn ' + (bt.cls || ''); el.textContent = bt.label;
+    el.addEventListener('click', () => { hideOverlay('#modal'); if (bt.fn) bt.fn(); });
+    b.appendChild(el);
+  }
+  showOverlay('#modal');
+}
+const HOW = '<ul><li>Drag from a <b>seed</b> to the <b>flower</b> of the same colour.</li>' +
+  '<li>The number on each seed is the vine’s <b>exact length</b>, counting both ends.</li>' +
+  '<li>Vines can’t cross or overlap. Fill <b>every cell</b> to solve the garden.</li>' +
+  '<li>Drag back along a vine to shorten it. Tap a seed or flower to clear its vine.</li></ul>';
+const TIPS = {
+  1: ['Welcome to the garden', HOW, null],
+  31: ['Rocks', '<p>Rocks can’t be planted through. They don’t need to be filled.</p>', 'rock'],
+  61: ['Water', '<p>Water cells count as <b>2</b> toward a vine’s length. Watch the live counter as you draw.</p>', 'water'],
+  91: ['Bridges', '<p>Two vines cross on a bridge: <b>one across, one down</b>. Vines go straight over, and every bridge must be crossed both ways.</p>', 'bridge'],
+  121: ['Sunshine', '<p>Every vine must pass through <b>at least one sun</b> to bloom.</p>', 'sun']
+};
+function maybeTip(n) {
+  const t = TIPS[n];
+  if (!t || S.seen[n]) return;
+  S.seen[n] = 1; save();
+  modal(t[0], t[1], [{ label: 'Got it', cls: 'primary' }], t[2]);
+}
+
+/* ---------------- screens ---------------- */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  if (id === 'home') renderHome();
+  if (id === 'select') renderSelect();
+  if (id === 'settings') renderSettings();
+  if (id === 'game') { layout(); }
+}
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
+
+function renderHome() {
+  const n = nextLevel(), d = doneCount();
+  $('#btnPlay').textContent = d >= LEVELS.length ? 'Play' : (d ? 'Continue · Level ' + n : 'Play');
+  $('#homeProg').textContent = d ? d + ' of ' + LEVELS.length + ' gardens in bloom' : '';
+  drawHomeArt();
+}
+$('#btnPlay').addEventListener('click', () => { Sound.unlock(); startLevel(nextLevel()); });
+$('#btnSelect').addEventListener('click', () => { Sound.unlock(); show('select'); });
+$('#btnSettings').addEventListener('click', () => show('settings'));
+
+function drawHomeArt() {
+  const c = $('#homeArt'), d = Math.min(3, devicePixelRatio || 1), W = 220, H = 170;
+  c.width = W * d; c.height = H * d;
+  const x = c.getContext('2d'); x.scale(d, d);
+  const s = 50, ox = 35, oy = 10;
+  rr(x, ox - 4, oy - 4, s * 3 + 8, s * 3 + 8, 14); x.fillStyle = '#4a3828'; x.fill();
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) {
+    if (r === 1 && q === 2) drawWater(x, ox + q * s, oy + r * s, s);
+    else drawSoil(x, ox + q * s, oy + r * s, s, (r + q) % 2);
+  }
+  const P = (r, q) => [ox + (q + 0.5) * s, oy + (r + 0.5) * s];
+  vineStroke(x, [P(2, 0), P(1, 0), P(0, 0), P(0, 1), P(0, 2), P(1, 2), P(2, 2)], s, COLORS[0]);
+  vineStroke(x, [P(1, 1), P(2, 1)], s, COLORS[3]);
+  drawSeed(x, ...P(2, 0), s, COLORS[0], 8, { f: 1, c: '#7be07f' });
+  drawFlower(x, ...P(2, 2), s, COLORS[0], 1, 1, 0);
+  drawSeed(x, ...P(1, 1), s, COLORS[3], 2, { f: 1, c: '#7be07f' });
+  drawFlower(x, ...P(2, 1), s, COLORS[3], 1, 1, 0);
+  drawWaterBadge(x, ox + 2 * s, oy + s, s);
+}
+
+function renderSelect() {
+  const wrap = $('#packs'); wrap.innerHTML = '';
+  const nxt = maxDone() + 1;
+  $('#selProg').textContent = doneCount() + ' / ' + LEVELS.length + ' solved';
+  PACKS.forEach((pk, i) => {
+    const first = i * 30 + 1, last = Math.min(LEVELS.length, first + 29);
+    if (first > LEVELS.length) return;
+    let dc = 0; for (let n = first; n <= last; n++) if (S.done[n]) dc++;
+    const sec = document.createElement('div'); sec.className = 'pack';
+    sec.innerHTML = '<h2>' + (i + 1) + '. ' + pk.name + '<small>' + dc + ' / ' + (last - first + 1) + '</small></h2><p>' + pk.desc + '</p>';
+    const grid = document.createElement('div'); grid.className = 'lvgrid';
+    for (let n = first; n <= last; n++) {
+      const b = document.createElement('button');
+      b.className = 'lv' + (S.done[n] ? ' done' : n === nxt ? ' next' : n > nxt ? ' locked' : '');
+      b.innerHTML = n + (S.done[n] ? '<small>' + S.done[n] + ' mv</small>' : '');
+      if (n > nxt) b.disabled = true;
+      else b.addEventListener('click', () => { Sound.unlock(); startLevel(n); });
+      grid.appendChild(b);
+    }
+    sec.appendChild(grid); wrap.appendChild(sec);
+  });
+  const target = wrap.querySelector('.lv.next');
+  if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'center' }));
+}
+
+function renderSettings() {
+  $('#tSound').classList.toggle('on', !!S.settings.sound);
+  $('#tHaptics').classList.toggle('on', !!S.settings.haptics);
+}
+$('#tSound').addEventListener('click', () => { S.settings.sound = !S.settings.sound; save(); renderSettings(); Sound.unlock(); Sound.pick(); });
+$('#tHaptics').addEventListener('click', () => { S.settings.haptics = !S.settings.haptics; save(); renderSettings(); Haptic.buzz(20); });
+$('#btnHow').addEventListener('click', () => modal('How to play', HOW +
+  '<p style="text-align:left">Later gardens add rocks (blocked), water (counts 2), bridges (cross one each way) and suns (every vine needs one).</p>', [{ label: 'Got it', cls: 'primary' }]));
+$('#btnReset').addEventListener('click', () => modal('Reset progress?', '<p>This clears every solved level and best score. Settings are kept.</p>', [
+  { label: 'Cancel' },
+  { label: 'Reset', cls: 'danger', fn: () => { S.done = {}; S.cur = null; S.seen = {}; save(); Haptic.buzz(30); show('home'); } }
+]));
+
+/* ---------------- global touch hygiene ---------------- */
+document.addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('.scroll')) e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+document.addEventListener('touchend', () => Sound.unlock(), { passive: true });
+window.addEventListener('resize', () => { layout(); });
+if (window.ResizeObserver) new ResizeObserver(() => layout()).observe($('#boardWrap'));
+document.addEventListener('visibilitychange', () => { if (document.hidden && D) endDrag(); });
+
+/* ---------------- boot ---------------- */
+load();
+Haptic.setup();
+renderHome();
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
